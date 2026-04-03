@@ -6,6 +6,7 @@ from django.core.paginator import Paginator
 from datetime import datetime, timedelta, date
 from decimal import Decimal
 from types import SimpleNamespace
+from django.db import transaction, IntegrityError
 
 from .models import (
     User,
@@ -795,46 +796,69 @@ def customer_register(request):
 
 def service_register(request):
     if request.method == 'POST':
-        full_name = request.POST.get('full_name')
-        email = request.POST.get('email')
+        full_name = (request.POST.get('full_name') or '').strip()
+        email = (request.POST.get('email') or '').strip()
         password = request.POST.get('password')
-        phone = request.POST.get('phone')
+        phone = (request.POST.get('phone') or '').strip()
 
-        service_name = request.POST.get('service_name')
-        owner_name = request.POST.get('owner_name')
-        city = request.POST.get('city')
-        district = request.POST.get('district')
-        address = request.POST.get('address')
-        description = request.POST.get('description')
-        working_hours = request.POST.get('working_hours')
-        price_range = request.POST.get('price_range')
+        service_name = (request.POST.get('service_name') or '').strip()
+        owner_name = (request.POST.get('owner_name') or '').strip()
+        city = (request.POST.get('city') or '').strip()
+        district = (request.POST.get('district') or '').strip()
+        address = (request.POST.get('address') or '').strip()
+        description = (request.POST.get('description') or '').strip()
+        working_hours = (request.POST.get('working_hours') or '').strip()
         iban = (request.POST.get('iban') or '').upper().replace(' ', '')
         service_image = request.FILES.get('service_image')
 
-        user = User.objects.create(
-            full_name=full_name,
-            email=email,
-            password=password,
-            phone=phone,
-            role='service'
-        )
+        if not all([
+            full_name, email, password, phone,
+            service_name, owner_name, city, district,
+            address, description, working_hours, iban
+        ]):
+            return render(request, 'service_register.html', {
+                'error': 'Lütfen tüm zorunlu alanları doldurun.'
+            })
 
-        Service.objects.create(
-            user=user,
-            service_name=service_name,
-            owner_name=owner_name,
-            phone=phone,
-            city=city,
-            district=district,
-            address=address,
-            description=description,
-            working_hours=working_hours,
-            price_range=price_range,
-            iban=iban,
-            service_image=service_image
-        )
+        if User.objects.filter(email__iexact=email).exists():
+            return render(request, 'service_register.html', {
+                'error': 'Bu e-posta adresi zaten kayıtlı.'
+            })
 
-        return redirect('/')
+        try:
+            with transaction.atomic():
+                user = User.objects.create(
+                    full_name=full_name,
+                    email=email,
+                    password=password,
+                    phone=phone,
+                    role='service'
+                )
+
+                Service.objects.create(
+                    user=user,
+                    service_name=service_name,
+                    owner_name=owner_name,
+                    phone=phone,
+                    city=city,
+                    district=district,
+                    address=address,
+                    description=description,
+                    working_hours=working_hours,
+                    iban=iban,
+                    service_image=service_image
+                )
+
+            return redirect('/')
+
+        except IntegrityError:
+            return render(request, 'service_register.html', {
+                'error': 'Bu e-posta adresi zaten kayıtlı veya kayıt sırasında bir çakışma oluştu.'
+            })
+        except Exception:
+            return render(request, 'service_register.html', {
+                'error': 'Servis kaydı oluşturulurken bir hata oluştu. Lütfen bilgileri kontrol edip tekrar deneyin.'
+            })
 
     return render(request, 'service_register.html')
 
@@ -1649,11 +1673,10 @@ def service_profile_edit_page(request):
         address = (request.POST.get('address') or '').strip()
         description = (request.POST.get('description') or '').strip()
         working_hours = (request.POST.get('working_hours') or '').strip()
-        price_range = (request.POST.get('price_range') or '').strip()
         iban = (request.POST.get('iban') or '').upper().replace(' ', '')
         service_image = request.FILES.get('service_image')
 
-        if not all([service_name, owner_name, phone, city, district, address, description, working_hours, price_range, iban]):
+        if not all([service_name, owner_name, phone, city, district, address, description, working_hours, iban]):
             return redirect('/service/profile/edit/?error=missing')
 
         service.service_name = service_name
@@ -1664,7 +1687,6 @@ def service_profile_edit_page(request):
         service.address = address
         service.description = description
         service.working_hours = working_hours
-        service.price_range = price_range
         service.iban = iban
 
         if service_image:
@@ -1692,8 +1714,6 @@ def service_profile_edit_page(request):
         'success_key': success_key,
         'error_key': error_key,
     })
-
-
 def service_offers_page(request):
     user_id = request.session.get('user_id')
     user_role = request.session.get('user_role')

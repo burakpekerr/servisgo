@@ -303,7 +303,7 @@
             <div class="brand-area">
                 <div class="logo">
                     {% if request.session.user_role == 'service' %}
-                        <a href="/service/panel/">
+                        <a href="{% url 'service_panel' %}">
                             ServisGo
                             {% if current_subscription.key == 'plus' %}
                                 <span class="logo-plan plus">Plus</span>
@@ -312,7 +312,7 @@
                             {% endif %}
                         </a>
                     {% else %}
-                        <a href="/">ServisGo</a>
+                        <a href="{% url 'home' %}">ServisGo</a>
                     {% endif %}
                 </div>
 
@@ -326,9 +326,9 @@
             <div class="menu">
                 {% if request.session.user_id %}
                     {% if request.session.user_role == 'customer' %}
-                        <a href="/">Ana Sayfa</a>
-                        <a href="/services/">Servisler</a>
-                        <a href="/customer/panel/">Müşteri Paneli</a>
+                        <a href="{% url 'home' %}">Ana Sayfa</a>
+                        <a href="{% url 'all_services' %}">Servisler</a>
+                        <a href="{% url 'customer_panel' %}">Müşteri Paneli</a>
 
                         <div class="notification-wrapper">
                             <button type="button" class="notification-link" id="notificationToggle" title="Bildirimler">
@@ -366,12 +366,12 @@
                         </div>
                     {% endif %}
 
-                    <a href="/logout/" class="btn-link">Çıkış Yap</a>
+                    <a href="{% url 'logout' %}" class="btn-link">Çıkış Yap</a>
                 {% else %}
-                    <a href="/">Ana Sayfa</a>
-                    <a href="/services/">Servisler</a>
-                    <a href="/login/">Giriş Yap</a>
-                    <a href="/register/">Kayıt Ol</a>
+                    <a href="{% url 'home' %}">Ana Sayfa</a>
+                    <a href="{% url 'all_services' %}">Servisler</a>
+                    <a href="{% url 'login' %}">Giriş Yap</a>
+                    <a href="{% url 'register_choice' %}">Kayıt Ol</a>
                 {% endif %}
             </div>
         </div>
