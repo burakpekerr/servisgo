@@ -1,0 +1,606 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Ana Sayfa - ServisGo{% endblock %}
+
+{% block extra_css %}
+<style>
+    .home-wrapper {
+        width: 100%;
+        min-height: calc(100vh - 78px);
+        background:
+            linear-gradient(rgba(8, 8, 8, 0.78), rgba(12, 12, 12, 0.84)),
+            url('/static/images/hero-bg.png');
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        background-attachment: scroll;
+    }
+
+    .hero {
+        padding: 36px 18px 22px;
+        min-height: 52vh;
+        display: flex;
+        align-items: center;
+    }
+
+    .hero-inner {
+        max-width: 1120px;
+        margin: 0 auto;
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 22px;
+        align-items: center;
+    }
+
+    .hero-content {
+        max-width: 680px;
+    }
+
+    .hero-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(229, 57, 53, 0.12);
+        border: 1px solid rgba(229, 57, 53, 0.28);
+        color: #ffd1cf;
+        padding: 8px 14px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.4px;
+        text-transform: uppercase;
+        margin-bottom: 14px;
+    }
+
+    .hero-badge::before {
+        content: "";
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #e53935;
+    }
+
+    .hero h1 {
+        font-size: clamp(30px, 3.8vw, 50px);
+        line-height: 1.08;
+        margin: 0 0 14px 0;
+        color: #fff;
+    }
+
+    .hero p {
+        max-width: 620px;
+        margin: 0 0 20px 0;
+        font-size: clamp(15px, 1.2vw, 17px);
+        color: #e6e6e6;
+        line-height: 1.7;
+    }
+
+    .hero-buttons {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+    }
+
+    .hero-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 175px;
+        padding: 12px 18px;
+        border-radius: 12px;
+        text-decoration: none;
+        font-weight: bold;
+        font-size: 14px;
+        transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .hero-btn:hover {
+        transform: translateY(-1px);
+    }
+
+    .hero-btn-primary {
+        background: linear-gradient(135deg, #e53935, #c62828);
+        color: white;
+    }
+
+    .hero-btn-primary:hover {
+        background: linear-gradient(135deg, #ef5350, #d32f2f);
+    }
+
+    .hero-btn-secondary {
+        color: white;
+        background: rgba(22, 22, 22, 0.78);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .hero-btn-secondary:hover {
+        background: rgba(34, 34, 34, 0.88);
+        border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    .hero-stats {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .hero-stat {
+        min-width: 145px;
+        background: rgba(17, 17, 17, 0.62);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 16px;
+        padding: 14px 16px;
+    }
+
+    .hero-stat strong {
+        display: block;
+        font-size: 22px;
+        line-height: 1;
+        margin-bottom: 6px;
+        color: #fff;
+    }
+
+    .hero-stat span {
+        display: block;
+        font-size: 13px;
+        color: #cfcfcf;
+        line-height: 1.5;
+    }
+
+    .hero-panel {
+        background: rgba(17, 17, 17, 0.76);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 22px;
+        padding: 20px;
+        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.18);
+    }
+
+    .hero-panel-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+
+    .hero-panel-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: #fff;
+        margin: 0;
+    }
+
+    .hero-panel-pill {
+        font-size: 12px;
+        font-weight: 700;
+        color: #ffb9b5;
+        background: rgba(229, 57, 53, 0.10);
+        border: 1px solid rgba(229, 57, 53, 0.24);
+        padding: 7px 10px;
+        border-radius: 999px;
+    }
+
+    .hero-panel-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .hero-panel-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 13px;
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .hero-panel-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        background: rgba(229, 57, 53, 0.14);
+        color: #ffb6b2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        flex-shrink: 0;
+    }
+
+    .hero-panel-text h3 {
+        margin: 0 0 5px 0;
+        font-size: 15px;
+        color: #fff;
+    }
+
+    .hero-panel-text p {
+        margin: 0;
+        font-size: 13px;
+        line-height: 1.6;
+        color: #d3d3d3;
+    }
+
+    .section {
+        padding: 16px 18px 44px;
+    }
+
+    .section-inner {
+        max-width: 1120px;
+        margin: 0 auto;
+    }
+
+    .section-head {
+        max-width: 760px;
+        margin-bottom: 24px;
+    }
+
+    .section-title {
+        font-size: clamp(24px, 2.8vw, 36px);
+        margin: 0 0 12px 0;
+        line-height: 1.18;
+        color: #fff;
+    }
+
+    .section-subtitle {
+        color: #d3d3d3;
+        font-size: 16px;
+        margin: 0;
+        line-height: 1.7;
+    }
+
+    .cards {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .card {
+        background: rgba(20, 20, 20, 0.82);
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        border-radius: 20px;
+        padding: 20px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
+    }
+
+    .card-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 14px;
+        background: rgba(229, 57, 53, 0.13);
+        color: #ffb6b2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 19px;
+        margin-bottom: 14px;
+    }
+
+    .card h3 {
+        margin: 0 0 10px 0;
+        font-size: 19px;
+        line-height: 1.3;
+        color: #fff;
+    }
+
+    .card p {
+        color: #cdcdcd;
+        font-size: 14px;
+        line-height: 1.68;
+        margin: 0;
+    }
+
+    .bottom-band {
+        margin-top: 18px;
+        display: grid;
+        grid-template-columns: 1.2fr 0.8fr;
+        gap: 18px;
+    }
+
+    .bottom-box {
+        background: rgba(18, 18, 18, 0.78);
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        border-radius: 20px;
+        padding: 20px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
+    }
+
+    .bottom-box h3 {
+        margin: 0 0 10px 0;
+        color: #fff;
+        font-size: 20px;
+    }
+
+    .bottom-box p {
+        margin: 0;
+        color: #d1d1d1;
+        line-height: 1.7;
+        font-size: 14px;
+    }
+
+    .steps {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .step {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .step-number {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+        font-weight: 700;
+        color: white;
+        background: linear-gradient(135deg, #e53935, #c62828);
+    }
+
+    .step-text strong {
+        display: block;
+        margin-bottom: 4px;
+        color: #fff;
+        font-size: 14px;
+    }
+
+    .step-text span {
+        display: block;
+        color: #d0d0d0;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    @media (max-width: 1100px) {
+        .cards {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 992px) {
+        .hero {
+            min-height: auto;
+            padding: 30px 16px 18px;
+        }
+
+        .hero-inner {
+            grid-template-columns: 1fr;
+            gap: 18px;
+        }
+
+        .hero-content {
+            max-width: 100%;
+        }
+
+        .bottom-band {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .hero h1 {
+            font-size: 28px;
+        }
+
+        .hero p {
+            font-size: 14px;
+        }
+
+        .hero-buttons {
+            flex-direction: column;
+        }
+
+        .hero-btn {
+            width: 100%;
+        }
+
+        .hero-stats {
+            gap: 10px;
+        }
+
+        .hero-stat {
+            flex: 1 1 100%;
+        }
+
+        .section {
+            padding: 12px 16px 36px;
+        }
+
+        .section-title {
+            font-size: 24px;
+        }
+
+        .section-subtitle {
+            font-size: 15px;
+        }
+
+        .cards {
+            grid-template-columns: 1fr;
+        }
+
+        .card,
+        .bottom-box {
+            padding: 18px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="home-wrapper">
+    <div class="hero">
+        <div class="hero-inner">
+            <div class="hero-content">
+                <div class="hero-badge">Akıllı servis deneyimi</div>
+
+                <h1>Aracın İçin Doğru Servisi Daha Hızlı ve Daha Güvenli Şekilde Bul</h1>
+
+                <p>
+                    ServisGo ile servisleri karşılaştırabilir, yorumları inceleyebilir, randevu oluşturabilir
+                    ve tüm süreci tek platform üzerinden düzenli biçimde yönetebilirsin.
+                </p>
+
+                <div class="hero-buttons">
+                    <a href="{% url 'all_services' %}" class="hero-btn hero-btn-primary">Servisleri İncele</a>
+                    <a href="{% url 'services_info' %}" class="hero-btn hero-btn-secondary">ServisGo'yu Tanı</a>
+                </div>
+
+                <div class="hero-stats">
+                    <div class="hero-stat">
+                        <strong>Hızlı</strong>
+                        <span>Karşılaştırma ve randevu süreci tek yerde.</span>
+                    </div>
+                    <div class="hero-stat">
+                        <strong>Düzenli</strong>
+                        <span>İşlemlerini, araçlarını ve randevularını yönet.</span>
+                    </div>
+                    <div class="hero-stat">
+                        <strong>Güvenilir</strong>
+                        <span>Yorumlar ve puanlarla daha bilinçli seçim yap.</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hero-panel">
+                <div class="hero-panel-top">
+                    <h2 class="hero-panel-title">ServisGo Avantajları</h2>
+                    <span class="hero-panel-pill">Tek platform</span>
+                </div>
+
+                <div class="hero-panel-list">
+                    <div class="hero-panel-item">
+                        <div class="hero-panel-icon">★</div>
+                        <div class="hero-panel-text">
+                            <h3>Yorum ve Puan Şeffaflığı</h3>
+                            <p>Servisleri kullanıcı deneyimlerine göre inceleyip daha doğru karar verebilirsin.</p>
+                        </div>
+                    </div>
+
+                    <div class="hero-panel-item">
+                        <div class="hero-panel-icon">🛠</div>
+                        <div class="hero-panel-text">
+                            <h3>Araç Odaklı İşleyiş</h3>
+                            <p>Araç bilgilerine göre uygun randevu akışını tek ekrandan daha düzenli yönetebilirsin.</p>
+                        </div>
+                    </div>
+
+                    <div class="hero-panel-item">
+                        <div class="hero-panel-icon">📅</div>
+                        <div class="hero-panel-text">
+                            <h3>Kolay Randevu Takibi</h3>
+                            <p>Bekleyen, onaylanan ve tamamlanan süreçleri karmaşa yaşamadan takip edebilirsin.</p>
+                        </div>
+                    </div>
+
+                    <div class="hero-panel-item">
+                        <div class="hero-panel-icon">➕</div>
+                        <div class="hero-panel-text">
+                            <h3>Abonelik Avantajları</h3>
+                            <p>Plus abonelik ile kuponlar, harcadıkça kazan sistemi ve ek müşteri avantajlarıyla süreci daha güçlü kullanabilirsin.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-inner">
+            <div class="section-head">
+                <h2 class="section-title">ServisGo ile Neler Yapabilirsin?</h2>
+                <p class="section-subtitle">
+                    Platform hem müşteriler hem de servis işletmeleri için daha düzenli, daha profesyonel
+                    ve daha güven veren bir kullanım deneyimi sunar.
+                </p>
+            </div>
+
+            <div class="cards">
+                <div class="card">
+                    <div class="card-icon">🔎</div>
+                    <h3>Servis Karşılaştırma</h3>
+                    <p>
+                        Kullanıcılar sistemdeki servisleri görüntüleyebilir, puanlarını ve yorum detaylarını
+                        inceleyerek kendileri için en uygun servisi daha rahat seçebilir.
+                    </p>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">🗓</div>
+                    <h3>Kolay Randevu Oluşturma</h3>
+                    <p>
+                        Tarih, saat ve hizmet seçimi ile birkaç adımda randevu oluşturulabilir.
+                        Böylece süreç daha kontrollü ve takip edilebilir hale gelir.
+                    </p>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">💬</div>
+                    <h3>Yorum ve Puan Sistemi</h3>
+                    <p>
+                        Hizmet alan müşteriler işlem sonrası yorum ve puan bırakabilir.
+                        Bu yapı hem şeffaflığı artırır hem de servis kalitesini görünür kılar.
+                    </p>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">🎟</div>
+                    <h3>Plus Avantajları</h3>
+                    <p>
+                        Plus üyeler aktif kuponlarını kullanabilir, aylık indirimlerden yararlanabilir ve harcadıkça kazan sistemiyle ek ödüller alabilir.
+                    </p>
+                </div>
+            </div>
+
+            <div class="bottom-band">
+                <div class="bottom-box">
+                    <h3>Neden ServisGo?</h3>
+                    <p>
+                        ServisGo, araç sahiplerinin doğru servisi bulmasını kolaylaştırırken servis işletmelerine de
+                        daha güçlü bir dijital görünürlük sunar. Tek platform üzerinden randevu, araç, yorum ve
+                        kullanıcı sürecinin yönetilebilmesi daha profesyonel bir deneyim oluşturur.
+                    </p>
+                </div>
+
+                <div class="bottom-box">
+                    <h3>Nasıl Çalışır?</h3>
+                    <div class="steps">
+                        <div class="step">
+                            <div class="step-number">1</div>
+                            <div class="step-text">
+                                <strong>Servisi incele</strong>
+                                <span>Puanları, yorumları ve genel bilgileri karşılaştır.</span>
+                            </div>
+                        </div>
+
+                        <div class="step">
+                            <div class="step-number">2</div>
+                            <div class="step-text">
+                                <strong>Aracını seç</strong>
+                                <span>Kayıtlı araçların üzerinden uygun işlem akışını başlat.</span>
+                            </div>
+                        </div>
+
+                        <div class="step">
+                            <div class="step-number">3</div>
+                            <div class="step-text">
+                                <strong>Randevunu yönet</strong>
+                                <span>Ödeme ve randevu sürecini tek yerden rahatça takip et.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

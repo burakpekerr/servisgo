@@ -1,0 +1,558 @@
+{% extends 'base.html' %}
+{% load price_format %}
+
+{% block title %}Kuponlarım | ServisGo{% endblock %}
+
+{% block extra_css %}
+<style>
+    .coupons-page {
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 40px 24px 70px;
+    }
+
+    .page-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 20px;
+        margin-bottom: 32px;
+        flex-wrap: wrap;
+    }
+
+    .page-title-area h1 {
+        margin: 0 0 10px 0;
+        font-size: 34px;
+        color: white;
+    }
+
+    .page-title-area p {
+        margin: 0;
+        color: #bdbdbd;
+        font-size: 15px;
+        line-height: 1.7;
+        max-width: 760px;
+    }
+
+    .back-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        background-color: #e53935;
+        color: white;
+        padding: 12px 18px;
+        border-radius: 10px;
+        font-weight: bold;
+        transition: 0.2s ease;
+        white-space: nowrap;
+    }
+
+    .back-button:hover {
+        background-color: #c62828;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+        margin-bottom: 32px;
+    }
+
+    .info-card {
+        background: linear-gradient(180deg, #1b1b1b 0%, #151515 100%);
+        border: 1px solid #2a2a2a;
+        border-radius: 18px;
+        padding: 22px;
+    }
+
+    .info-label {
+        font-size: 13px;
+        color: #9e9e9e;
+        margin-bottom: 10px;
+    }
+
+    .info-value {
+        font-size: 28px;
+        font-weight: bold;
+        color: white;
+        margin-bottom: 6px;
+    }
+
+    .info-note {
+        color: #bdbdbd;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .coupon-section {
+        margin-top: 8px;
+        margin-bottom: 34px;
+    }
+
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 16px;
+        flex-wrap: wrap;
+        margin-bottom: 18px;
+    }
+
+    .section-title {
+        font-size: 24px;
+        font-weight: bold;
+        margin: 0;
+        color: white;
+    }
+
+    .section-subtitle {
+        margin: 8px 0 0 0;
+        color: #bdbdbd;
+        font-size: 14px;
+        line-height: 1.7;
+    }
+
+    .coupon-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .coupon-card {
+        position: relative;
+        background: linear-gradient(135deg, rgba(229, 57, 53, 0.14), rgba(255, 193, 7, 0.06));
+        border: 1px solid rgba(229, 57, 53, 0.25);
+        border-radius: 20px;
+        padding: 22px;
+        overflow: hidden;
+        min-height: 250px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .coupon-card.passive-card {
+        background: linear-gradient(180deg, #1b1b1b 0%, #141414 100%);
+        border: 1px solid #2d2d2d;
+    }
+
+    .coupon-card::before {
+        content: "";
+        position: absolute;
+        top: -40px;
+        right: -40px;
+        width: 120px;
+        height: 120px;
+        background: rgba(229, 57, 53, 0.08);
+        border-radius: 50%;
+    }
+
+    .coupon-card.passive-card::before {
+        background: rgba(255,255,255,0.03);
+    }
+
+    .coupon-top {
+        position: relative;
+        z-index: 1;
+    }
+
+    .coupon-badge {
+        display: inline-block;
+        padding: 7px 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: bold;
+        letter-spacing: 0.3px;
+        margin-bottom: 16px;
+        text-transform: uppercase;
+    }
+
+    .coupon-badge.active {
+        background-color: rgba(76, 175, 80, 0.15);
+        color: #81c784;
+        border: 1px solid rgba(76, 175, 80, 0.35);
+    }
+
+    .coupon-badge.used {
+        background-color: rgba(158, 158, 158, 0.12);
+        color: #bdbdbd;
+        border: 1px solid rgba(158, 158, 158, 0.25);
+    }
+
+    .coupon-badge.expired {
+        background-color: rgba(255, 152, 0, 0.12);
+        color: #ffb74d;
+        border: 1px solid rgba(255, 152, 0, 0.28);
+    }
+
+    .coupon-title {
+        font-size: 24px;
+        font-weight: bold;
+        color: white;
+        margin-bottom: 10px;
+        line-height: 1.3;
+    }
+
+    .coupon-description {
+        color: #d7d7d7;
+        font-size: 14px;
+        line-height: 1.7;
+        margin-bottom: 16px;
+    }
+
+    .coupon-meta {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .coupon-meta-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        font-size: 14px;
+        padding-top: 10px;
+        border-top: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .coupon-meta-label {
+        color: #9e9e9e;
+    }
+
+    .coupon-meta-value {
+        color: white;
+        font-weight: 600;
+        text-align: right;
+    }
+
+    .coupon-actions {
+        margin-top: 16px;
+        position: relative;
+        z-index: 1;
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .delete-form {
+        margin: 0;
+    }
+
+    .delete-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 11px 16px;
+        border-radius: 10px;
+        border: 1px solid rgba(229, 57, 53, 0.30);
+        background: rgba(229, 57, 53, 0.10);
+        color: #ffb3ad;
+        font-weight: bold;
+        font-size: 14px;
+        cursor: pointer;
+        transition: 0.2s ease;
+    }
+
+    .delete-btn:hover {
+        background: rgba(229, 57, 53, 0.18);
+    }
+
+    .empty-area {
+        background-color: #181818;
+        border: 1px solid #2a2a2a;
+        border-radius: 18px;
+        padding: 36px 24px;
+        text-align: center;
+    }
+
+    .empty-area h3 {
+        margin: 0 0 10px 0;
+        font-size: 24px;
+        color: white;
+    }
+
+    .empty-area p {
+        margin: 0 auto 20px auto;
+        color: #bdbdbd;
+        font-size: 15px;
+        line-height: 1.7;
+        max-width: 650px;
+    }
+
+    .empty-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        background-color: #e53935;
+        color: white;
+        padding: 12px 20px;
+        border-radius: 10px;
+        font-weight: bold;
+    }
+
+    .empty-link:hover {
+        background-color: #c62828;
+    }
+
+    @media (max-width: 992px) {
+        .info-grid,
+        .coupon-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 768px) {
+        .coupons-page {
+            padding: 28px 16px 50px;
+        }
+
+        .page-title-area h1 {
+            font-size: 28px;
+        }
+
+        .info-grid,
+        .coupon-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .coupon-card {
+            min-height: auto;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="coupons-page">
+    <div class="page-top">
+        <div class="page-title-area">
+            <h1>Kuponlarım</h1>
+            <p>
+                Aktif kuponlarınızı ödeme sırasında kullanabilir, kullanılmış veya pasif kuponlarınızı ayrı bölümde takip edebilirsiniz.
+                Kullanılmış ya da pasif kuponları dilerseniz silebilirsiniz.
+            </p>
+        </div>
+
+        <a href="/customer/panel/" class="back-button">← Müşteri Paneline Dön</a>
+    </div>
+
+    <div class="info-grid">
+        <div class="info-card">
+            <div class="info-label">Toplam Kupon</div>
+            <div class="info-value">{{ total_coupon_count|default:0 }}</div>
+            <div class="info-note">
+                Hesabınıza tanımlanan tüm kuponların toplam sayısı.
+            </div>
+        </div>
+
+        <div class="info-card">
+            <div class="info-label">Aktif Kuponlar</div>
+            <div class="info-value">{{ active_coupon_count|default:0 }}</div>
+            <div class="info-note">
+                Ödeme sırasında şu anda kullanılabilir durumda olan kuponlar.
+            </div>
+        </div>
+
+        <div class="info-card">
+            <div class="info-label">Müşteri Planı</div>
+            <div class="info-value">
+                {% if customer_subscription and customer_subscription.key == 'plus' %}
+                    Plus
+                {% else %}
+                    Temel
+                {% endif %}
+            </div>
+            <div class="info-note">
+                Harcadıkça kazan sistemi yalnızca Plus müşteriler için aktif çalışır.
+            </div>
+        </div>
+    </div>
+
+    <div class="coupon-section">
+        <div class="section-header">
+            <div>
+                <h2 class="section-title">Aktif Kuponlar</h2>
+                <p class="section-subtitle">
+                    Buradaki kuponlar şu anda kullanıma uygundur ve ödeme sırasında değerlendirilebilir.
+                </p>
+            </div>
+        </div>
+
+        {% if active_coupons %}
+            <div class="coupon-grid">
+                {% for coupon in active_coupons %}
+                    <div class="coupon-card">
+                        <div class="coupon-top">
+                            <div class="coupon-badge active">Aktif</div>
+
+                            <div class="coupon-title">
+                                {% if coupon.discount_type == 'percentage' %}
+                                    %{{ coupon.percentage_value }} İndirim
+                                {% elif coupon.discount_type == 'fixed_amount' %}
+                                    {{ coupon.fixed_amount|tl_format }}
+                                {% elif coupon.discount_type == 'free_service' %}
+                                    Ücretsiz Hizmet Kuponu
+                                {% else %}
+                                    {{ coupon.title }}
+                                {% endif %}
+                            </div>
+
+                            <div class="coupon-description">
+                                {% if coupon.description %}
+                                    {{ coupon.description }}
+                                {% else %}
+                                    ServisGo hesabınıza tanımlanan aktif kupon.
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="coupon-meta">
+                            {% if coupon.code %}
+                                <div class="coupon-meta-item">
+                                    <span class="coupon-meta-label">Kupon Kodu</span>
+                                    <span class="coupon-meta-value">{{ coupon.code }}</span>
+                                </div>
+                            {% endif %}
+
+                            {% if coupon.only_for_service_title %}
+                                <div class="coupon-meta-item">
+                                    <span class="coupon-meta-label">Geçerli Hizmet</span>
+                                    <span class="coupon-meta-value">{{ coupon.only_for_service_title }}</span>
+                                </div>
+                            {% endif %}
+
+                            {% if coupon.max_order_amount %}
+                                <div class="coupon-meta-item">
+                                    <span class="coupon-meta-label">Üst Sınır</span>
+                                    <span class="coupon-meta-value">{{ coupon.max_order_amount|tl_format }}</span>
+                                </div>
+                            {% endif %}
+
+                            {% if coupon.expires_at %}
+                                <div class="coupon-meta-item">
+                                    <span class="coupon-meta-label">Son Kullanım</span>
+                                    <span class="coupon-meta-value">{{ coupon.expires_at|date:"d.m.Y H:i" }}</span>
+                                </div>
+                            {% endif %}
+
+                            <div class="coupon-meta-item">
+                                <span class="coupon-meta-label">Durum</span>
+                                <span class="coupon-meta-value">Kullanıma Uygun</span>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-area">
+                <h3>Aktif kuponunuz bulunmuyor</h3>
+                <p>
+                    Şu anda kullanılabilir durumda bir kuponunuz yok. Yeni kampanya veya abonelik avantajı oluştuğunda burada görünecek.
+                </p>
+                <a href="/customer/panel/" class="empty-link">Müşteri Paneline Git</a>
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="coupon-section">
+        <div class="section-header">
+            <div>
+                <h2 class="section-title">Kullanılmış / Pasif Kuponlar</h2>
+                <p class="section-subtitle">
+                    Kullanılmış veya artık geçersiz hale gelmiş kuponlar burada tutulur. İsterseniz bu kuponları silebilirsiniz.
+                </p>
+            </div>
+        </div>
+
+        {% if passive_coupons %}
+            <div class="coupon-grid">
+                {% for coupon in passive_coupons %}
+                    <div class="coupon-card passive-card">
+                        <div class="coupon-top">
+                            {% if coupon.is_used %}
+                                <div class="coupon-badge used">Kullanıldı</div>
+                            {% else %}
+                                <div class="coupon-badge expired">Pasif</div>
+                            {% endif %}
+
+                            <div class="coupon-title">
+                                {% if coupon.discount_type == 'percentage' %}
+                                    %{{ coupon.percentage_value }} İndirim
+                                {% elif coupon.discount_type == 'fixed_amount' %}
+                                    {{ coupon.fixed_amount|tl_format }}
+                                {% elif coupon.discount_type == 'free_service' %}
+                                    Ücretsiz Hizmet Kuponu
+                                {% else %}
+                                    {{ coupon.title }}
+                                {% endif %}
+                            </div>
+
+                            <div class="coupon-description">
+                                {% if coupon.description %}
+                                    {{ coupon.description }}
+                                {% else %}
+                                    ServisGo hesabınıza tanımlanan kupon.
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="coupon-meta">
+                            {% if coupon.code %}
+                                <div class="coupon-meta-item">
+                                    <span class="coupon-meta-label">Kupon Kodu</span>
+                                    <span class="coupon-meta-value">{{ coupon.code }}</span>
+                                </div>
+                            {% endif %}
+
+                            {% if coupon.created_at %}
+                                <div class="coupon-meta-item">
+                                    <span class="coupon-meta-label">Tanımlanma Tarihi</span>
+                                    <span class="coupon-meta-value">{{ coupon.created_at|date:"d.m.Y H:i" }}</span>
+                                </div>
+                            {% endif %}
+
+                            {% if coupon.expires_at %}
+                                <div class="coupon-meta-item">
+                                    <span class="coupon-meta-label">Son Kullanım</span>
+                                    <span class="coupon-meta-value">{{ coupon.expires_at|date:"d.m.Y H:i" }}</span>
+                                </div>
+                            {% endif %}
+
+                            <div class="coupon-meta-item">
+                                <span class="coupon-meta-label">Durum</span>
+                                <span class="coupon-meta-value">
+                                    {% if coupon.is_used %}
+                                        Kullanıldı
+                                    {% else %}
+                                        Kullanılamıyor
+                                    {% endif %}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="coupon-actions">
+                            <form method="POST" action="{% url 'delete_customer_coupon' coupon.id %}" class="delete-form" onsubmit="return confirm('Bu kuponu silmek istediğine emin misin?');">
+                                {% csrf_token %}
+                                <button type="submit" class="delete-btn">Sil</button>
+                            </form>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-area">
+                <h3>Geçmiş kupon bulunmuyor</h3>
+                <p>
+                    Kullanılmış veya pasif kuponunuz oluştuğunda burada listelenecek.
+                </p>
+                <a href="/customer/panel/" class="empty-link">Müşteri Paneline Git</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

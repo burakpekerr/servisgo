@@ -1,0 +1,798 @@
+{% extends 'base.html' %}
+
+{% block title %}Tüm Servisler - ServisGo{% endblock %}
+
+{% block extra_css %}
+<style>
+    .services-page {
+        width: 100%;
+        min-height: calc(100vh - 78px);
+        background:
+            linear-gradient(rgba(8, 8, 8, 0.82), rgba(12, 12, 12, 0.88)),
+            radial-gradient(circle at top left, rgba(229, 57, 53, 0.10), transparent 28%),
+            url('/static/images/hero-bg.png');
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+    }
+
+    .content {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 30px 18px 40px 18px;
+    }
+
+    .page-hero {
+        display: grid;
+        grid-template-columns: 1.1fr 0.9fr;
+        gap: 18px;
+        margin-bottom: 24px;
+    }
+
+    .hero-main,
+    .hero-side {
+        background: rgba(20, 20, 20, 0.78);
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        border-radius: 24px;
+        backdrop-filter: blur(8px);
+        box-shadow: 0 14px 34px rgba(0, 0, 0, 0.24);
+    }
+
+    .hero-main {
+        padding: 26px;
+    }
+
+    .hero-side {
+        padding: 22px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 14px;
+    }
+
+    .hero-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(229, 57, 53, 0.12);
+        border: 1px solid rgba(229, 57, 53, 0.26);
+        color: #ffd1cf;
+        padding: 8px 14px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.4px;
+        text-transform: uppercase;
+        margin-bottom: 14px;
+    }
+
+    .hero-badge::before {
+        content: "";
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #e53935;
+        box-shadow: 0 0 12px rgba(229, 57, 53, 0.55);
+    }
+
+    .page-title {
+        font-size: clamp(28px, 3.4vw, 46px);
+        line-height: 1.1;
+        margin: 0 0 12px 0;
+        font-weight: 800;
+        color: #ffffff;
+        letter-spacing: -0.5px;
+    }
+
+    .page-subtitle {
+        color: #d2d2d2;
+        margin: 0;
+        font-size: 15px;
+        line-height: 1.75;
+        max-width: 760px;
+    }
+
+    .hero-side-title {
+        margin: 0;
+        color: #fff;
+        font-size: 20px;
+        line-height: 1.25;
+    }
+
+    .hero-side-subtitle {
+        margin: 0;
+        color: #cfcfcf;
+        font-size: 13px;
+        line-height: 1.65;
+    }
+
+    .hero-side-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .hero-side-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 12px 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .hero-side-item:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+
+    .hero-side-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 12px;
+        background: rgba(229, 57, 53, 0.13);
+        color: #ffb6b2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 15px;
+        flex-shrink: 0;
+    }
+
+    .hero-side-text strong {
+        display: block;
+        margin-bottom: 4px;
+        color: #fff;
+        font-size: 14px;
+    }
+
+    .hero-side-text span {
+        display: block;
+        color: #d1d1d1;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .filter-box {
+        background: rgba(20, 20, 20, 0.80);
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        border-radius: 24px;
+        padding: 22px;
+        margin-bottom: 24px;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.24);
+        backdrop-filter: blur(8px);
+    }
+
+    .filter-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+        margin-bottom: 18px;
+    }
+
+    .filter-title {
+        font-size: 24px;
+        font-weight: 700;
+        color: #fff;
+        margin: 0 0 6px 0;
+    }
+
+    .filter-subtitle {
+        color: #b8b8b8;
+        font-size: 14px;
+        margin: 0;
+        line-height: 1.6;
+    }
+
+    .result-badge {
+        background: rgba(229, 57, 53, 0.14);
+        color: #ff8a80;
+        border: 1px solid rgba(229, 57, 53, 0.28);
+        padding: 10px 16px;
+        border-radius: 999px;
+        font-size: 14px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .filter-grid {
+        display: grid;
+        grid-template-columns: 1.3fr 0.85fr 0.85fr 0.45fr;
+        gap: 14px;
+        align-items: end;
+    }
+
+    .field-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .field-label {
+        font-size: 13px;
+        color: #dfdfdf;
+        font-weight: 600;
+    }
+
+    .form-input,
+    .form-select {
+        width: 100%;
+        height: 50px;
+        border-radius: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        background-color: rgba(10, 10, 10, 0.92);
+        color: #ffffff;
+        padding: 0 15px;
+        font-size: 15px;
+        outline: none;
+        transition: all 0.25s ease;
+        box-sizing: border-box;
+    }
+
+    .form-input::placeholder {
+        color: #8c8c8c;
+    }
+
+    .form-input:focus,
+    .form-select:focus {
+        border-color: rgba(229, 57, 53, 0.60);
+        box-shadow: 0 0 0 4px rgba(229, 57, 53, 0.12);
+    }
+
+    .filter-btn {
+        height: 50px;
+        border: none;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #e53935, #c62828);
+        color: #fff;
+        font-weight: 700;
+        font-size: 15px;
+        cursor: pointer;
+        transition: all 0.25s ease;
+        box-shadow: 0 8px 20px rgba(229, 57, 53, 0.22);
+    }
+
+    .filter-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 12px 24px rgba(229, 57, 53, 0.28);
+    }
+
+    .cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 18px;
+    }
+
+    .card {
+        position: relative;
+        background: rgba(20, 20, 20, 0.82);
+        border-radius: 22px;
+        padding: 20px;
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.24);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+        display: flex;
+        flex-direction: column;
+        min-height: 100%;
+        overflow: hidden;
+        backdrop-filter: blur(6px);
+    }
+
+    .card::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(145deg, rgba(255,255,255,0.02), transparent 42%);
+        pointer-events: none;
+    }
+
+    .card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 18px 36px rgba(0, 0, 0, 0.30);
+        border-color: rgba(229, 57, 53, 0.20);
+    }
+
+    .card.plus-card {
+        border-color: rgba(229, 57, 53, 0.18);
+    }
+
+    .card.plus-card:hover {
+        border-color: rgba(229, 57, 53, 0.34);
+    }
+
+    .card.pro-card {
+        border-color: rgba(255, 193, 7, 0.22);
+    }
+
+    .card.pro-card:hover {
+        border-color: rgba(255, 193, 7, 0.36);
+    }
+
+    .card-badge-row {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+    }
+
+    .plan-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 8px 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.3px;
+        white-space: nowrap;
+    }
+
+    .plan-badge.plus {
+        background: rgba(229, 57, 53, 0.12);
+        color: #ff9b92;
+        border: 1px solid rgba(229, 57, 53, 0.28);
+    }
+
+    .plan-badge.pro {
+        background: rgba(255, 193, 7, 0.10);
+        color: #ffd774;
+        border: 1px solid rgba(255, 193, 7, 0.24);
+    }
+
+    .card-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 14px;
+    }
+
+    .service-title-wrap {
+        min-width: 0;
+    }
+
+    .card h3 {
+        margin: 0 0 6px 0;
+        font-size: 25px;
+        color: #ffffff;
+        line-height: 1.2;
+        word-break: break-word;
+    }
+
+    .service-city-line {
+        color: #adadad;
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    .rating-badge {
+        background: rgba(255, 204, 0, 0.12);
+        color: #ffd54f;
+        border: 1px solid rgba(255, 204, 0, 0.22);
+        padding: 8px 12px;
+        border-radius: 999px;
+        font-size: 14px;
+        font-weight: 700;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+
+    .service-meta {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-bottom: 14px;
+    }
+
+    .meta-box {
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 14px;
+        padding: 12px 13px;
+    }
+
+    .meta-label {
+        display: block;
+        color: #9f9f9f;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        margin-bottom: 6px;
+    }
+
+    .meta-value {
+        display: block;
+        color: #ffffff;
+        font-size: 14px;
+        line-height: 1.5;
+        word-break: break-word;
+    }
+
+    .description {
+        color: #c7c7c7;
+        font-size: 14px;
+        line-height: 1.72;
+        margin: 2px 0 16px 0;
+        flex-grow: 1;
+    }
+
+    .card-bottom {
+        margin-top: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .service-summary-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .review-chip,
+    .hours-chip {
+        background: rgba(255, 255, 255, 0.05);
+        color: #d8d8d8;
+        padding: 10px 14px;
+        border-radius: 12px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .actions-row {
+        display: flex;
+        gap: 10px;
+    }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 18px;
+        background: linear-gradient(135deg, #e53935, #c62828);
+        color: white;
+        text-decoration: none;
+        border-radius: 12px;
+        font-weight: 700;
+        transition: all 0.25s ease;
+        box-shadow: 0 8px 18px rgba(229, 57, 53, 0.22);
+        flex: 1;
+    }
+
+    .btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 12px 22px rgba(229, 57, 53, 0.28);
+    }
+
+    .empty-box,
+    .no-results-box {
+        background: rgba(20, 20, 20, 0.80);
+        padding: 30px;
+        border-radius: 22px;
+        color: #c7c7c7;
+        font-size: 16px;
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        text-align: center;
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+        backdrop-filter: blur(6px);
+    }
+
+    .no-results-box {
+        display: none;
+        margin-top: 8px;
+    }
+
+    @media (max-width: 1100px) {
+        .page-hero {
+            grid-template-columns: 1fr;
+        }
+
+        .filter-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .services-page {
+            background-attachment: scroll;
+        }
+
+        .content {
+            padding: 22px 16px 34px 16px;
+        }
+
+        .hero-main,
+        .hero-side,
+        .filter-box,
+        .card {
+            padding: 18px;
+        }
+
+        .page-title {
+            font-size: 30px;
+        }
+
+        .filter-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .filter-top {
+            align-items: flex-start;
+        }
+
+        .card-top,
+        .service-summary-row {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .service-meta {
+            grid-template-columns: 1fr;
+        }
+
+        .actions-row {
+            width: 100%;
+        }
+
+        .btn {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="services-page">
+    <div class="content">
+        <div class="page-hero">
+            <div class="hero-main">
+                <div class="hero-badge">ServisGo servis ağı</div>
+                <h1 class="page-title">Doğru Servisi Daha Hızlı ve Daha Güvenli Şekilde Bul</h1>
+                <p class="page-subtitle">
+                    Sistemde kayıtlı servisleri inceleyin, konuma göre filtreleyin, puan ve yorum sayısına göre sıralayın
+                    ve aradığınız servise daha profesyonel bir listeleme deneyimi ile ulaşın.
+                </p>
+            </div>
+
+            <div class="hero-side">
+                <h2 class="hero-side-title">Neden bu sayfa daha kullanışlı?</h2>
+                <p class="hero-side-subtitle">
+                    Servis arama sürecini daha hızlı ve daha net hale getiren temel noktalar tek ekranda sunulur.
+                </p>
+
+                <div class="hero-side-list">
+                    <div class="hero-side-item">
+                        <div class="hero-side-icon">🔎</div>
+                        <div class="hero-side-text">
+                            <strong>Akıllı filtreleme</strong>
+                            <span>İsme, şehre ve sıralamaya göre ihtiyacınıza uygun servisi daha kolay bulun.</span>
+                        </div>
+                    </div>
+
+                    <div class="hero-side-item">
+                        <div class="hero-side-icon">⭐</div>
+                        <div class="hero-side-text">
+                            <strong>Puan odaklı seçim</strong>
+                            <span>Yorum ve puan yapısı sayesinde karar verirken daha güvenli ilerleyin.</span>
+                        </div>
+                    </div>
+
+                    <div class="hero-side-item">
+                        <div class="hero-side-icon">🛠</div>
+                        <div class="hero-side-text">
+                            <strong>Profesyonel liste görünümü</strong>
+                            <span>Servis bilgilerini daha düzenli ve daha okunaklı kart yapısı içinde görün.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if services %}
+            <div class="filter-box">
+                <div class="filter-top">
+                    <div>
+                        <h2 class="filter-title">Servis Ara ve Filtrele</h2>
+                        <p class="filter-subtitle">Aradığınız servisi ismine, konumuna veya performansına göre kolayca bulun.</p>
+                    </div>
+                    <div class="result-badge">
+                        Toplam <span id="visibleCount">{{ services|length }}</span> servis gösteriliyor
+                    </div>
+                </div>
+
+                <div class="filter-grid">
+                    <div class="field-group">
+                        <label class="field-label" for="serviceSearch">Servis adı</label>
+                        <input
+                            type="text"
+                            id="serviceSearch"
+                            class="form-input"
+                            placeholder="Örn: Yıldız Oto Servis"
+                        >
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label" for="cityFilter">İl seçin</label>
+                        <select id="cityFilter" class="form-select">
+                            <option value="">Tüm iller</option>
+                        </select>
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label" for="sortFilter">Sıralama</label>
+                        <select id="sortFilter" class="form-select">
+                            <option value="default">Varsayılan sıralama</option>
+                            <option value="az">A - Z</option>
+                            <option value="rating">Puana göre</option>
+                            <option value="reviews">Yorum sayısına göre</option>
+                        </select>
+                    </div>
+
+                    <button type="button" class="filter-btn" id="resetFilters">Temizle</button>
+                </div>
+            </div>
+
+            <div class="cards" id="serviceCards">
+                {% for service in services %}
+                    <div
+                        class="card service-card {% if service.user.subscription_plan == 'plus' %}plus-card{% elif service.user.subscription_plan == 'pro' %}pro-card{% endif %}"
+                        data-name="{{ service.service_name|lower }}"
+                        data-city="{{ service.city|default_if_none:''|lower }}"
+                        data-rating="{% if service.average_rating_value %}{{ service.average_rating_value|floatformat:2 }}{% else %}0{% endif %}"
+                        data-reviews="{{ service.review_count|default:0 }}"
+                        data-default-order="{{ forloop.counter0 }}"
+                    >
+                        {% if service.user.subscription_plan == 'plus' or service.user.subscription_plan == 'pro' %}
+                            <div class="card-badge-row">
+                                {% if service.user.subscription_plan == 'plus' %}
+                                    <span class="plan-badge plus">Plus Servis</span>
+                                {% elif service.user.subscription_plan == 'pro' %}
+                                    <span class="plan-badge pro">Pro Servis</span>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+
+                        <div class="card-top">
+                            <div class="service-title-wrap">
+                                <h3>{{ service.service_name }}</h3>
+                                <div class="service-city-line">
+                                    {{ service.city }}{% if service.district %} / {{ service.district }}{% endif %}
+                                </div>
+                            </div>
+
+                            {% if service.average_rating_value %}
+                                <div class="rating-badge">⭐ {{ service.average_rating_value|floatformat:1 }} / 5</div>
+                            {% else %}
+                                <div class="rating-badge">⭐ 0.0 / 5</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="service-meta">
+                            <div class="meta-box">
+                                <span class="meta-label">Yetkili</span>
+                                <span class="meta-value">{{ service.owner_name }}</span>
+                            </div>
+
+                            <div class="meta-box">
+                                <span class="meta-label">Telefon</span>
+                                <span class="meta-value">{{ service.phone }}</span>
+                            </div>
+                        </div>
+
+                        <p class="description">{{ service.description|truncatechars:145 }}</p>
+
+                        <div class="card-bottom">
+                            <div class="service-summary-row">
+                                <div class="review-chip">Yorum Sayısı: {{ service.review_count }}</div>
+                                <div class="hours-chip">{{ service.working_hours }}</div>
+                            </div>
+
+                            <div class="actions-row">
+                                <a href="{% url 'service_detail' service.id %}" class="btn">Detay Gör</a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="no-results-box" id="noResultsBox">
+                Aradığınız kriterlere uygun servis bulunamadı. Filtreleri değiştirerek tekrar deneyebilirsiniz.
+            </div>
+        {% else %}
+            <div class="empty-box">
+                Henüz sistemde kayıtlı servis bulunmuyor.
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+{% if services %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const searchInput = document.getElementById('serviceSearch');
+        const cityFilter = document.getElementById('cityFilter');
+        const sortFilter = document.getElementById('sortFilter');
+        const resetButton = document.getElementById('resetFilters');
+        const cardsContainer = document.getElementById('serviceCards');
+        const noResultsBox = document.getElementById('noResultsBox');
+        const visibleCount = document.getElementById('visibleCount');
+
+        const allCards = Array.from(document.querySelectorAll('.service-card'));
+
+        function populateCities() {
+            const cities = [...new Set(
+                allCards
+                    .map(card => card.dataset.city.trim())
+                    .filter(city => city !== '')
+            )].sort((a, b) => a.localeCompare(b, 'tr'));
+
+            cities.forEach(city => {
+                const option = document.createElement('option');
+                option.value = city;
+                option.textContent = city.charAt(0).toUpperCase() + city.slice(1);
+                cityFilter.appendChild(option);
+            });
+        }
+
+        function applyFilters() {
+            const searchValue = searchInput.value.trim().toLowerCase();
+            const selectedCity = cityFilter.value;
+            const selectedSort = sortFilter.value;
+
+            let filteredCards = allCards.filter(card => {
+                const matchesSearch = card.dataset.name.includes(searchValue);
+                const matchesCity = selectedCity === '' || card.dataset.city === selectedCity;
+                return matchesSearch && matchesCity;
+            });
+
+            if (selectedSort === 'az') {
+                filteredCards.sort((a, b) => a.dataset.name.localeCompare(b.dataset.name, 'tr'));
+            } else if (selectedSort === 'rating') {
+                filteredCards.sort((a, b) => parseFloat(b.dataset.rating) - parseFloat(a.dataset.rating));
+            } else if (selectedSort === 'reviews') {
+                filteredCards.sort((a, b) => parseInt(b.dataset.reviews) - parseInt(a.dataset.reviews));
+            } else {
+                filteredCards.sort((a, b) => parseInt(a.dataset.defaultOrder) - parseInt(b.dataset.defaultOrder));
+            }
+
+            cardsContainer.innerHTML = '';
+
+            filteredCards.forEach(card => {
+                card.style.display = 'flex';
+                cardsContainer.appendChild(card);
+            });
+
+            allCards.forEach(card => {
+                if (!filteredCards.includes(card)) {
+                    card.style.display = 'none';
+                }
+            });
+
+            visibleCount.textContent = filteredCards.length;
+            noResultsBox.style.display = filteredCards.length === 0 ? 'block' : 'none';
+            cardsContainer.style.display = filteredCards.length === 0 ? 'none' : 'grid';
+        }
+
+        function resetFilters() {
+            searchInput.value = '';
+            cityFilter.value = '';
+            sortFilter.value = 'default';
+            applyFilters();
+        }
+
+        populateCities();
+        applyFilters();
+
+        searchInput.addEventListener('input', applyFilters);
+        cityFilter.addEventListener('change', applyFilters);
+        sortFilter.addEventListener('change', applyFilters);
+        resetButton.addEventListener('click', resetFilters);
+    });
+</script>
+{% endif %}
+{% endblock %}

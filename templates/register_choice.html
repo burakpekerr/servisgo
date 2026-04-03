@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kayıt Ol - ServisGo</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background:
+                linear-gradient(rgba(10, 10, 10, 0.74), rgba(10, 10, 10, 0.82)),
+                url('/static/images/register-bg.jpg') center center / cover no-repeat fixed;
+            color: white;
+            min-height: 100vh;
+        }
+
+        .page-wrapper {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px 60px;
+        }
+
+        .register-container {
+            width: 100%;
+            max-width: 980px;
+            text-align: center;
+        }
+
+        .register-title {
+            font-size: 58px;
+            font-weight: 800;
+            margin: 0 0 14px 0;
+            color: #ffffff;
+            text-shadow: 0 8px 24px rgba(0,0,0,0.35);
+        }
+
+        .register-subtitle {
+            color: #d8d8d8;
+            font-size: 17px;
+            line-height: 1.7;
+            margin: 0 auto 42px auto;
+            max-width: 720px;
+            text-shadow: 0 4px 18px rgba(0,0,0,0.30);
+        }
+
+        .register-cards {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .register-card {
+            background: rgba(28, 28, 28, 0.88);
+            border-radius: 22px;
+            border: 1px solid rgba(255,255,255,0.08);
+            padding: 38px 28px;
+            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.40);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            transition: 0.25s ease;
+        }
+
+        .register-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 18px 38px rgba(0, 0, 0, 0.46);
+        }
+
+        .register-card h2 {
+            margin: 0 0 18px 0;
+            font-size: 34px;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .register-card p {
+            color: #d6d6d6;
+            font-size: 15px;
+            line-height: 1.8;
+            margin: 0 auto 26px auto;
+            max-width: 340px;
+        }
+
+        .register-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px 22px;
+            background: #ef3d36;
+            color: white;
+            text-decoration: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 15px;
+            min-width: 220px;
+            transition: 0.25s ease;
+        }
+
+        .register-btn:hover {
+            background: #d5312c;
+        }
+
+        .bottom-links {
+            margin-top: 22px;
+            text-align: center;
+        }
+
+        .bottom-links p {
+            margin: 0 0 10px 0;
+            color: #cfcfcf;
+            font-size: 14px;
+        }
+
+        .bottom-links a {
+            color: #e53935;
+            text-decoration: none;
+            font-weight: bold;
+            margin: 0 6px;
+        }
+
+        .bottom-links a:hover {
+            text-decoration: underline;
+        }
+
+        .home-link {
+            margin-top: 18px;
+            text-align: center;
+        }
+
+        .home-link a {
+            color: #bdbdbd;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .home-link a:hover {
+            color: white;
+            text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            .register-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .register-title {
+                font-size: 42px;
+            }
+
+            .register-subtitle {
+                font-size: 15px;
+                margin-bottom: 30px;
+            }
+
+            .register-card h2 {
+                font-size: 28px;
+            }
+
+            .register-card p {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-wrapper">
+        <div class="register-container">
+            <h1 class="register-title">Kayıt Türünü Seç</h1>
+            <p class="register-subtitle">
+                ServisGo’ya nasıl katılmak istediğini seç ve hesabını oluşturmaya başla.
+            </p>
+
+            <div class="register-cards">
+                <div class="register-card">
+                    <h2>Müşteri</h2>
+                    <p>
+                        Servisleri incele, puanları karşılaştır, randevu oluştur,
+                        araçlarını yönet ve işlem sonrasında yorum yap.
+                    </p>
+                    <a href="{% url 'customer_register' %}" class="register-btn">Müşteri Olarak Kayıt Ol</a>
+                </div>
+
+                <div class="register-card">
+                    <h2>Servis</h2>
+                    <p>
+                        Servisini ekle, hizmetlerini tanıt, randevuları yönet,
+                        profilini güçlendir ve daha fazla müşteriye ulaş.
+                    </p>
+                    <a href="{% url 'service_register' %}" class="register-btn">Servis Olarak Kayıt Ol</a>
+                </div>
+            </div>
+
+            <div class="bottom-links">
+                <p>Hesabın var mı?</p>
+                <a href="/login/" onclick="sessionStorage.setItem('loginPanelType','customer')">Müşteri Girişi</a>
+                |
+                <a href="/login/" onclick="sessionStorage.setItem('loginPanelType','service')">Servis Girişi</a>
+            </div>
+
+            <div class="home-link">
+                <a href="/">Ana Sayfaya Dön</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

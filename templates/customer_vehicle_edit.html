@@ -1,0 +1,404 @@
+{% extends 'base.html' %}
+
+{% block title %}Araç Düzenle - ServisGo{% endblock %}
+
+{% block extra_css %}
+<style>
+    .edit-page {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 40px 24px 70px;
+    }
+
+    .page-box,
+    .form-box {
+        background: #1c1c1c;
+        border-radius: 20px;
+        box-shadow: 0 6px 18px rgba(0,0,0,0.30);
+        padding: 24px;
+        margin-bottom: 22px;
+    }
+
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 18px;
+        flex-wrap: wrap;
+    }
+
+    .page-title {
+        margin: 0 0 10px 0;
+        font-size: 32px;
+        color: #fff;
+    }
+
+    .page-subtitle {
+        margin: 0;
+        color: #bdbdbd;
+        font-size: 15px;
+        line-height: 1.7;
+        max-width: 640px;
+    }
+
+    .back-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        background: #242424;
+        color: white;
+        padding: 12px 18px;
+        border-radius: 12px;
+        font-weight: 700;
+        border: 1px solid #343434;
+        transition: 0.25s ease;
+    }
+
+    .back-btn:hover {
+        background: #2e2e2e;
+    }
+
+    .form-title {
+        margin: 0 0 10px 0;
+        font-size: 26px;
+        color: #fff;
+    }
+
+    .form-text {
+        margin: 0 0 18px 0;
+        color: #b5b5b5;
+        font-size: 14px;
+        line-height: 1.7;
+    }
+
+    .message-box {
+        margin-bottom: 18px;
+        padding: 14px 16px;
+        border-radius: 14px;
+        font-size: 14px;
+        line-height: 1.7;
+    }
+
+    .message-box.error {
+        background: rgba(229, 57, 53, 0.10);
+        border: 1px solid rgba(229, 57, 53, 0.24);
+        color: #ffb4b0;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .form-group.full-width {
+        grid-column: 1 / -1;
+    }
+
+    .form-group label {
+        color: #f1f1f1;
+        font-size: 14px;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 13px 14px;
+        border-radius: 12px;
+        border: 1px solid #333;
+        background: #111;
+        color: white;
+        font-size: 14px;
+        transition: 0.25s ease;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+        outline: none;
+        border-color: #e53935;
+        box-shadow: 0 0 0 3px rgba(229, 57, 53, 0.12);
+    }
+
+    .form-group textarea {
+        min-height: 110px;
+        resize: vertical;
+    }
+
+    .input-hint {
+        margin-top: 7px;
+        color: #9d9d9d;
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    .form-actions {
+        margin-top: 18px;
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .save-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 13px 20px;
+        border-radius: 12px;
+        border: none;
+        background: linear-gradient(180deg, #ef5350 0%, #d73434 100%);
+        color: white;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: 0.25s ease;
+    }
+
+    .save-btn:hover {
+        background: linear-gradient(180deg, #ff615e 0%, #ca2d2d 100%);
+        transform: translateY(-1px);
+    }
+
+    @media (max-width: 768px) {
+        .edit-page {
+            padding: 28px 16px 50px;
+        }
+
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .page-header {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .back-btn {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="edit-page">
+    <div class="page-box">
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">Araç Düzenle</h1>
+                <p class="page-subtitle">
+                    Kayıtlı araç bilgilerini bu ekrandan güncelleyebilirsin.
+                </p>
+            </div>
+
+            <a href="{% url 'customer_vehicles_page' %}" class="back-btn">← Araçlarıma Dön</a>
+        </div>
+    </div>
+
+    <div class="form-box">
+        <h2 class="form-title">Araç Bilgilerini Güncelle</h2>
+        <p class="form-text">
+            Plaka, model, motor, kilometre ve diğer alanları düzenleyebilirsin.
+        </p>
+
+        {% if error_message %}
+            <div class="message-box error">{{ error_message }}</div>
+        {% endif %}
+
+        <form method="POST" action="{% url 'update_customer_vehicle' vehicle.id %}">
+            {% csrf_token %}
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="brand">Marka</label>
+                    <input type="text" id="brand" name="brand" value="{{ vehicle.brand }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="model">Model</label>
+                    <input type="text" id="model" name="model" value="{{ vehicle.model }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="year">Yıl</label>
+                    <input type="number" id="year" name="year" value="{{ vehicle.year }}" min="1950" max="2100" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="plate">Plaka</label>
+                    <input
+                        type="text"
+                        id="plate"
+                        name="plate"
+                        value="{{ vehicle.plate }}"
+                        maxlength="11"
+                        autocomplete="off"
+                        inputmode="text"
+                        required
+                    >
+                    <div class="input-hint">Format: 34 ABC 1234</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="fuel_type">Yakıt Türü</label>
+                    <select id="fuel_type" name="fuel_type" required>
+                        <option value="benzin" {% if vehicle.fuel_type == 'benzin' %}selected{% endif %}>Benzin</option>
+                        <option value="dizel" {% if vehicle.fuel_type == 'dizel' %}selected{% endif %}>Dizel</option>
+                        <option value="lpg" {% if vehicle.fuel_type == 'lpg' %}selected{% endif %}>LPG</option>
+                        <option value="hibrit" {% if vehicle.fuel_type == 'hibrit' %}selected{% endif %}>Hibrit</option>
+                        <option value="elektrik" {% if vehicle.fuel_type == 'elektrik' %}selected{% endif %}>Elektrik</option>
+                        <option value="diger" {% if vehicle.fuel_type == 'diger' %}selected{% endif %}>Diğer</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="engine_type">Motor</label>
+                    <input
+                        type="text"
+                        id="engine_type"
+                        name="engine_type"
+                        value="{{ vehicle.engine_type|default_if_none:'' }}"
+                        placeholder="Örn: 1.6 TDI"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+    <label for="mileage_display">Kilometre</label>
+    <input
+        type="text"
+        id="mileage_display"
+        value="{{ vehicle.get_formatted_mileage }}"
+        inputmode="numeric"
+        autocomplete="off"
+        required
+    >
+    <input type="hidden" id="mileage" name="mileage" value="{{ vehicle.mileage }}">
+</div>
+
+                <div class="form-group">
+                    <label for="color">Renk</label>
+                    <input type="text" id="color" name="color" value="{{ vehicle.color|default_if_none:'' }}">
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="note">Not</label>
+                    <textarea id="note" name="note">{{ vehicle.note|default_if_none:'' }}</textarea>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="save-btn">Değişiklikleri Kaydet</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    const plateInput = document.getElementById('plate');
+    const mileageDisplayInput = document.getElementById('mileage_display');
+    const mileageHiddenInput = document.getElementById('mileage');
+    const vehicleEditForm = document.querySelector('form');
+
+    function formatPlateValue(value) {
+        const raw = (value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+        let city = '';
+        let letters = '';
+        let numbers = '';
+
+        for (const ch of raw) {
+            if (city.length < 2) {
+                if (/\d/.test(ch)) {
+                    city += ch;
+                }
+                continue;
+            }
+
+            if (letters.length < 3) {
+                if (/[A-Z]/.test(ch)) {
+                    letters += ch;
+                    continue;
+                }
+
+                if (/\d/.test(ch) && letters.length > 0) {
+                    numbers += ch;
+                    continue;
+                }
+
+                continue;
+            }
+
+            if (numbers.length < 4 && /\d/.test(ch)) {
+                numbers += ch;
+            }
+        }
+
+        numbers = numbers.slice(0, 4);
+
+        let formatted = city;
+
+        if (letters.length > 0) {
+            formatted += ' ' + letters;
+        }
+
+        if (numbers.length > 0) {
+            if (letters.length === 0) {
+                return city;
+            }
+            formatted += ' ' + numbers;
+        }
+
+        return formatted;
+    }
+
+    function formatMileageValue(value) {
+        const raw = String(value || '').replace(/\D/g, '');
+        if (!raw) return '';
+        return raw.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+
+    function getRawMileage(value) {
+        return String(value || '').replace(/\D/g, '');
+    }
+
+    if (plateInput) {
+        plateInput.addEventListener('input', function() {
+            this.value = formatPlateValue(this.value);
+        });
+
+        plateInput.addEventListener('blur', function() {
+            this.value = formatPlateValue(this.value);
+        });
+    }
+
+    if (mileageDisplayInput && mileageHiddenInput) {
+        mileageDisplayInput.addEventListener('input', function() {
+            const raw = getRawMileage(this.value);
+            this.value = formatMileageValue(raw);
+            mileageHiddenInput.value = raw;
+        });
+
+        mileageDisplayInput.addEventListener('blur', function() {
+            const raw = getRawMileage(this.value);
+            this.value = formatMileageValue(raw);
+            mileageHiddenInput.value = raw;
+        });
+    }
+
+    if (vehicleEditForm && mileageDisplayInput && mileageHiddenInput) {
+        vehicleEditForm.addEventListener('submit', function() {
+            mileageHiddenInput.value = getRawMileage(mileageDisplayInput.value);
+        });
+    }
+</script>
+{% endblock %}

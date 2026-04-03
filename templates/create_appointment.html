@@ -1,0 +1,602 @@
+{% extends 'base.html' %}
+{% load price_format %}
+
+{% block title %}Randevu Oluştur - ServisGo{% endblock %}
+
+{% block extra_css %}
+<style>
+    .appointment-page {
+        width: 100%;
+        min-height: calc(100vh - 78px);
+        background:
+            linear-gradient(rgba(8, 8, 8, 0.82), rgba(12, 12, 12, 0.88)),
+            radial-gradient(circle at top left, rgba(229, 57, 53, 0.10), transparent 26%),
+            url('/static/images/hero-bg.png');
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+    }
+
+    .appointment-wrapper {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 26px 18px 38px 18px;
+    }
+
+    .appointment-grid {
+        display: grid;
+        grid-template-columns: 1.2fr 0.8fr;
+        gap: 18px;
+        align-items: start;
+    }
+
+    .main-box,
+    .side-box {
+        background: rgba(20, 20, 20, 0.80);
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        border-radius: 24px;
+        backdrop-filter: blur(8px);
+        box-shadow: 0 14px 34px rgba(0, 0, 0, 0.24);
+    }
+
+    .main-box {
+        padding: 24px;
+    }
+
+    .side-box {
+        padding: 22px;
+        position: sticky;
+        top: 22px;
+        height: fit-content;
+    }
+
+    .hero-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(229, 57, 53, 0.12);
+        border: 1px solid rgba(229, 57, 53, 0.26);
+        color: #ffd1cf;
+        padding: 8px 14px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.4px;
+        text-transform: uppercase;
+        margin-bottom: 14px;
+    }
+
+    .hero-badge::before {
+        content: "";
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #e53935;
+        box-shadow: 0 0 12px rgba(229, 57, 53, 0.55);
+    }
+
+    .appointment-title {
+        font-size: clamp(28px, 3.2vw, 46px);
+        line-height: 1.08;
+        margin: 0 0 10px 0;
+        color: white;
+        letter-spacing: -0.5px;
+    }
+
+    .appointment-subtitle {
+        color: #d0d0d0;
+        font-size: 15px;
+        line-height: 1.75;
+        margin: 0 0 18px 0;
+        max-width: 760px;
+    }
+
+    .service-summary-box {
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 18px;
+        padding: 18px;
+        margin-bottom: 18px;
+    }
+
+    .service-summary-title {
+        margin: 0 0 14px 0;
+        color: #fff;
+        font-size: 20px;
+        line-height: 1.2;
+    }
+
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .summary-item {
+        background: rgba(0, 0, 0, 0.18);
+        border: 1px solid rgba(255, 255, 255, 0.04);
+        border-radius: 14px;
+        padding: 13px 14px;
+    }
+
+    .summary-label {
+        display: block;
+        color: #9f9f9f;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        margin-bottom: 6px;
+    }
+
+    .summary-value {
+        display: block;
+        color: #fff;
+        font-size: 14px;
+        line-height: 1.6;
+        font-weight: 600;
+        word-break: break-word;
+    }
+
+    .summary-item.full-width {
+        grid-column: 1 / -1;
+    }
+
+    .vehicle-box {
+        background: rgba(229, 57, 53, 0.06);
+        border: 1px solid rgba(229, 57, 53, 0.18);
+        border-radius: 18px;
+        padding: 16px 18px;
+        margin-bottom: 18px;
+    }
+
+    .vehicle-box-title {
+        margin: 0 0 8px 0;
+        color: white;
+        font-size: 20px;
+        font-weight: 700;
+    }
+
+    .vehicle-box-text {
+        margin: 0;
+        color: #d2d2d2;
+        font-size: 14px;
+        line-height: 1.7;
+    }
+
+    .error-box {
+        background-color: rgba(229, 57, 53, 0.12);
+        border: 1px solid rgba(229, 57, 53, 0.55);
+        color: #ffb3b3;
+        padding: 13px 14px;
+        border-radius: 12px;
+        margin-bottom: 16px;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .vehicle-warning {
+        background-color: rgba(255, 193, 7, 0.10);
+        border: 1px solid rgba(255, 193, 7, 0.24);
+        color: #ffe08a;
+        padding: 14px 16px;
+        border-radius: 14px;
+        margin-bottom: 18px;
+        font-size: 14px;
+        line-height: 1.7;
+    }
+
+    .empty-box {
+        background: rgba(255, 255, 255, 0.04);
+        border-radius: 16px;
+        padding: 18px;
+        color: #cfcfcf;
+        line-height: 1.7;
+        margin-bottom: 18px;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        font-size: 14px;
+    }
+
+    .form-card {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 20px;
+        padding: 18px;
+    }
+
+    .form-section-title {
+        margin: 0 0 16px 0;
+        color: #fff;
+        font-size: 20px;
+        line-height: 1.2;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+    }
+
+    .form-group {
+        margin-bottom: 0;
+    }
+
+    .form-group.full-width {
+        grid-column: 1 / -1;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 700;
+        font-size: 14px;
+        color: white;
+    }
+
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 13px 14px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 12px;
+        background-color: rgba(10, 10, 10, 0.92);
+        color: white;
+        font-size: 14px;
+        box-sizing: border-box;
+        transition: 0.25s ease;
+    }
+
+    .form-group textarea {
+        min-height: 110px;
+        resize: vertical;
+    }
+
+    .form-group select:focus,
+    .form-group textarea:focus {
+        outline: none;
+        border-color: rgba(229, 57, 53, 0.60);
+        box-shadow: 0 0 0 4px rgba(229, 57, 53, 0.12);
+    }
+
+    .btn-row {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 18px;
+    }
+
+    .appointment-btn,
+    .secondary-btn {
+        border: none;
+        padding: 14px 18px;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 15px;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: 0.25s ease;
+    }
+
+    .appointment-btn {
+        flex: 1;
+        background: linear-gradient(135deg, #ef5350, #e53935);
+        color: white;
+        box-shadow: 0 10px 22px rgba(229, 57, 53, 0.25);
+    }
+
+    .appointment-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 14px 26px rgba(229, 57, 53, 0.30);
+    }
+
+    .secondary-btn {
+        background-color: rgba(255, 255, 255, 0.05);
+        color: white;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .secondary-btn:hover {
+        background-color: rgba(255, 255, 255, 0.08);
+    }
+
+    .side-title {
+        margin: 0 0 10px 0;
+        font-size: 24px;
+        line-height: 1.2;
+        color: white;
+    }
+
+    .side-text {
+        color: #c8c8c8;
+        font-size: 14px;
+        line-height: 1.75;
+        margin: 0 0 8px 0;
+    }
+
+    .side-feature-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-top: 6px;
+    }
+
+    .side-feature {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 12px 0;
+        border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .side-feature:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+
+    .side-feature-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 12px;
+        background: rgba(229, 57, 53, 0.13);
+        color: #ffb6b2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 15px;
+        flex-shrink: 0;
+    }
+
+    .side-feature-text strong {
+        display: block;
+        margin-bottom: 4px;
+        color: #fff;
+        font-size: 14px;
+    }
+
+    .side-feature-text span {
+        display: block;
+        color: #d1d1d1;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .side-note {
+        margin-top: 8px;
+        padding: 15px;
+        border-radius: 16px;
+        background: rgba(255,255,255,0.03);
+        border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .side-note-title {
+        margin: 0 0 8px 0;
+        font-size: 15px;
+        font-weight: 700;
+        color: #fff;
+    }
+
+    .side-note-text {
+        margin: 0;
+        color: #cfcfcf;
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    @media (max-width: 1024px) {
+        .appointment-page {
+            background-attachment: scroll;
+        }
+
+        .appointment-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .side-box {
+            position: static;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .appointment-wrapper {
+            padding: 22px 16px 32px 16px;
+        }
+
+        .main-box,
+        .side-box,
+        .form-card {
+            padding: 18px;
+        }
+
+        .summary-grid,
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .btn-row {
+            flex-direction: column;
+        }
+
+        .appointment-btn,
+        .secondary-btn {
+            width: 100%;
+        }
+
+        .appointment-title {
+            font-size: 30px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="appointment-page">
+    <div class="appointment-wrapper">
+        <div class="appointment-grid">
+            <div class="main-box">
+                <div class="hero-badge">Randevu adımı</div>
+                <h1 class="appointment-title">Randevu Oluştur</h1>
+                <p class="appointment-subtitle">
+                    Hizmet, araç ve uygun saat seçerek randevunu daha düzenli ve hızlı şekilde oluşturabilirsin.
+                </p>
+
+                <div class="service-summary-box">
+                    <h2 class="service-summary-title">Seçtiğin Servis</h2>
+
+                    <div class="summary-grid">
+                        <div class="summary-item">
+                            <span class="summary-label">Servis</span>
+                            <span class="summary-value">{{ service.service_name }}</span>
+                        </div>
+
+                        <div class="summary-item">
+                            <span class="summary-label">Yetkili</span>
+                            <span class="summary-value">{{ service.owner_name }}</span>
+                        </div>
+
+                        <div class="summary-item">
+                            <span class="summary-label">Konum</span>
+                            <span class="summary-value">{{ service.city }} / {{ service.district }}</span>
+                        </div>
+
+                        <div class="summary-item">
+                            <span class="summary-label">Çalışma Saatleri</span>
+                            <span class="summary-value">{{ service.working_hours }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                {% if error %}
+                    <div class="error-box">
+                        {{ error }}
+                    </div>
+                {% endif %}
+
+                {% if offers and slots %}
+                    <div class="vehicle-box">
+                        <h2 class="vehicle-box-title">Araç Bilgisi Zorunlu</h2>
+                        <p class="vehicle-box-text">
+                            Servisin doğru araç üzerinde işlem yapabilmesi için randevu hangi araca aitse onu seçmeniz gerekir.
+                        </p>
+                    </div>
+
+                    {% if vehicles %}
+                        <form method="POST">
+                            {% csrf_token %}
+
+                            <div class="form-card">
+                                <h2 class="form-section-title">Randevu Bilgileri</h2>
+
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label for="vehicle_id">Araç Seç</label>
+                                        <select id="vehicle_id" name="vehicle_id" required>
+                                            <option value="">Araç seçiniz</option>
+                                            {% for vehicle in vehicles %}
+                                                <option value="{{ vehicle.id }}">
+                                                    {{ vehicle.brand }} {{ vehicle.model }} • {{ vehicle.year }} • {{ vehicle.plate }}
+                                                    {% if vehicle.fuel_type %} • {{ vehicle.get_fuel_type_display }}{% endif %}
+                                                </option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="offer_id">Hizmet Seç</label>
+                                        <select id="offer_id" name="offer_id" required>
+                                            <option value="">Hizmet seçiniz</option>
+                                            {% for offer in offers %}
+                                                <option value="{{ offer.id }}">
+                                                    {{ offer.title }} - {{ offer.price|tl_format }}
+                                                </option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group full-width">
+                                        <label for="slot_id">Müsait Tarih ve Saat Seç</label>
+                                        <select id="slot_id" name="slot_id" required>
+                                            <option value="">Tarih ve saat seçiniz</option>
+                                            {% for slot in slots %}
+                                                <option value="{{ slot.id }}">
+                                                    {{ slot.slot_date|date:"d.m.Y" }} — {{ slot.slot_time }}
+                                                </option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group full-width">
+                                        <label for="note">Ek Not</label>
+                                        <textarea id="note" name="note" placeholder="Varsa araçla veya işlemle ilgili eklemek istediğiniz notu yazın"></textarea>
+                                    </div>
+                                </div>
+
+                                <div class="btn-row">
+                                    <button type="submit" class="appointment-btn">Ödeme Adımına Geç</button>
+                                    <a href="/customer/panel/" class="secondary-btn">Panele Dön</a>
+                                </div>
+                            </div>
+                        </form>
+                    {% else %}
+                        <div class="vehicle-warning">
+                            Henüz kayıtlı bir aracınız bulunmuyor. Randevu oluşturmadan önce sisteme en az bir araç eklemeniz gerekiyor.
+                        </div>
+
+                        <div class="btn-row">
+                            <a href="/customer/panel/" class="secondary-btn">Panele Dön</a>
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <div class="empty-box">
+                        Bu servis için şu anda uygun randevu saati veya tanımlı hizmet bulunmuyor.
+                        Lütfen daha sonra tekrar deneyin.
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="side-box">
+                <h3 class="side-title">Randevu Süreci</h3>
+                <p class="side-text">
+                    Aşağıdaki seçimleri tamamladıktan sonra ödeme ekranına geçerek randevunu güvenli şekilde oluşturabilirsin.
+                </p>
+
+                <div class="side-feature-list">
+                    <div class="side-feature">
+                        <div class="side-feature-icon">🚗</div>
+                        <div class="side-feature-text">
+                            <strong>Doğru aracı seç</strong>
+                            <span>İşlemin hangi araca ait olduğunu belirleyerek süreci netleştir.</span>
+                        </div>
+                    </div>
+
+                    <div class="side-feature">
+                        <div class="side-feature-icon">🛠</div>
+                        <div class="side-feature-text">
+                            <strong>Hizmeti belirle</strong>
+                            <span>Servisin sunduğu uygun hizmetlerden ihtiyacına en uygun olanı seç.</span>
+                        </div>
+                    </div>
+
+                    <div class="side-feature">
+                        <div class="side-feature-icon">🕒</div>
+                        <div class="side-feature-text">
+                            <strong>Saatini ayarla</strong>
+                            <span>Müsait tarih ve saat seçenekleriyle randevunu hızlıca planla.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="side-note">
+                    <p class="side-note-title">Önemli Bilgi</p>
+                    <p class="side-note-text">
+                        Randevu, ödeme adımı tamamlandıktan sonra işleme alınır. Bu yapı hem müşteri hem de servis tarafında sürecin daha düzenli ilerlemesini sağlar.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

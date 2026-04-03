@@ -1,0 +1,534 @@
+{% extends 'base.html' %}
+{% load price_format %}
+
+{% block title %}Tüm Hizmetler - ServisGo{% endblock %}
+
+{% block extra_css %}
+<style>
+    .content {
+        padding: 40px 24px;
+        max-width: 1300px;
+        margin: 0 auto;
+    }
+
+    .page-box,
+    .form-box,
+    .offers-box,
+    .mini-info-box {
+        background-color: #1c1c1c;
+        border-radius: 18px;
+        padding: 24px;
+        margin-bottom: 20px;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.30);
+    }
+
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+
+    .page-title {
+        margin: 0 0 10px 0;
+        color: #ffffff;
+        font-size: 30px;
+    }
+
+    .page-text {
+        margin: 0;
+        color: #bdbdbd;
+        font-size: 14px;
+        line-height: 1.8;
+        max-width: 760px;
+    }
+
+    .header-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .top-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 11px 16px;
+        border-radius: 12px;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 700;
+        transition: 0.25s ease;
+        border: none;
+        cursor: pointer;
+    }
+
+    .top-btn.back {
+        background: linear-gradient(180deg, #ef5350 0%, #d73434 100%);
+        color: white;
+        box-shadow: 0 10px 22px rgba(229, 57, 53, 0.18);
+    }
+
+    .top-btn.back:hover {
+        background: linear-gradient(180deg, #ff615e 0%, #ca2d2d 100%);
+        transform: translateY(-1px);
+    }
+
+    .top-btn.subscription {
+        background: #202020;
+        color: #f1f1f1;
+        border: 1px solid #323232;
+    }
+
+    .top-btn.subscription:hover {
+        background: #262626;
+        border-color: #424242;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        margin-bottom: 20px;
+    }
+
+    .mini-info-box {
+        margin-bottom: 0;
+        background: linear-gradient(180deg, #202020, #181818);
+        border: 1px solid #2a2a2a;
+        padding: 20px;
+    }
+
+    .mini-info-label {
+        font-size: 13px;
+        color: #aaaaaa;
+        margin-bottom: 10px;
+    }
+
+    .mini-info-value {
+        font-size: 24px;
+        font-weight: 700;
+        color: white;
+    }
+
+    .mini-info-value.red {
+        color: #ff6b6b;
+    }
+
+    .mini-info-value.gold {
+        color: #ffd98c;
+    }
+
+    .forms-grid {
+        display: grid;
+        grid-template-columns: 0.9fr 1.1fr;
+        gap: 20px;
+        align-items: start;
+    }
+
+    .form-box h3,
+    .offers-box h3 {
+        margin: 0 0 10px 0;
+        color: white;
+        font-size: 24px;
+    }
+
+    .muted-text {
+        color: #a8a8a8;
+        font-size: 14px;
+        margin-bottom: 16px;
+        line-height: 1.7;
+    }
+
+    .form-group {
+        margin-bottom: 14px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 7px;
+        font-weight: 700;
+        font-size: 14px;
+        color: #f1f1f1;
+    }
+
+    .form-group input {
+        width: 100%;
+        padding: 12px 14px;
+        border: 1px solid #333;
+        border-radius: 10px;
+        background-color: #111;
+        color: white;
+        font-size: 14px;
+        box-sizing: border-box;
+    }
+
+    .form-group input:focus,
+    .inline-form-row input:focus {
+        outline: none;
+        border-color: #e53935;
+        box-shadow: 0 0 0 3px rgba(229, 57, 53, 0.12);
+    }
+
+    .btn {
+        display: inline-block;
+        padding: 10px 14px;
+        border-radius: 10px;
+        text-decoration: none;
+        font-weight: 700;
+        color: white;
+        font-size: 13px;
+        border: none;
+        cursor: pointer;
+        transition: 0.25s ease;
+    }
+
+    .btn-main {
+        background-color: #e53935;
+        width: 100%;
+        margin-top: 8px;
+    }
+
+    .btn-main:hover {
+        background-color: #c62828;
+    }
+
+    .btn-update {
+        background-color: #ef6c00;
+    }
+
+    .btn-update:hover {
+        background-color: #d65f00;
+    }
+
+    .btn-delete {
+        background-color: #757575;
+    }
+
+    .btn-delete:hover {
+        background-color: #5f5f5f;
+    }
+
+    .offers-box {
+        position: relative;
+    }
+
+    .offers-stack {
+        display: grid;
+        gap: 16px;
+    }
+
+    .offer-item {
+        background-color: #151515;
+        border: 1px solid #262626;
+        border-radius: 16px;
+        padding: 18px;
+        transition: 0.25s ease;
+    }
+
+    .offer-item:hover {
+        border-color: rgba(229, 57, 53, 0.28);
+        transform: translateY(-1px);
+    }
+
+    .offer-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 14px;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+    }
+
+    .offer-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: white;
+        margin: 0;
+    }
+
+    .price-badge {
+        display: inline-block;
+        background-color: rgba(229, 57, 53, 0.12);
+        color: #ff6b6b;
+        padding: 8px 12px;
+        border-radius: 999px;
+        font-weight: 700;
+        font-size: 13px;
+        white-space: nowrap;
+    }
+
+    .offer-note {
+        color: #9f9f9f;
+        font-size: 13px;
+        line-height: 1.7;
+        margin-bottom: 14px;
+    }
+
+    .inline-form {
+        margin-top: 14px;
+        padding-top: 14px;
+        border-top: 1px solid #2a2a2a;
+    }
+
+    .inline-form-row {
+        display: grid;
+        grid-template-columns: 1fr 180px;
+        gap: 10px;
+        margin-bottom: 12px;
+    }
+
+    .inline-form-row input {
+        width: 100%;
+        padding: 12px 14px;
+        border: 1px solid #333;
+        border-radius: 10px;
+        background-color: #111;
+        color: white;
+        font-size: 14px;
+        box-sizing: border-box;
+    }
+
+    .offer-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .empty-box {
+        background-color: #151515;
+        border: 1px dashed #333;
+        padding: 18px;
+        border-radius: 14px;
+        color: #aaa;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .pagination {
+        margin-top: 24px;
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .pagination a,
+    .pagination span {
+        min-width: 40px;
+        height: 40px;
+        padding: 0 12px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 700;
+        border: 1px solid #333;
+        background: #202020;
+        color: #f1f1f1;
+    }
+
+    .pagination .current {
+        background: linear-gradient(180deg, #ef5350 0%, #d73434 100%);
+        border-color: transparent;
+        color: white;
+    }
+
+    @media (max-width: 950px) {
+        .forms-grid,
+        .info-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 650px) {
+        .content {
+            padding: 30px 16px;
+        }
+
+        .page-header {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .header-actions {
+            width: 100%;
+        }
+
+        .header-actions .top-btn {
+            width: 100%;
+        }
+
+        .inline-form-row {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="content">
+    <div class="page-box">
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">Hizmet Yönetimi</h1>
+                <p class="page-text">
+                    Eklediğin tüm hizmetleri bu sayfada görüntüleyebilir, fiyatlarını güncelleyebilir ve artık kullanmadığın hizmetleri kaldırabilirsin.
+                </p>
+            </div>
+
+            <div class="header-actions">
+                <a href="{% url 'subscription_page' %}" class="top-btn subscription">Abonelik Planları</a>
+                <a href="{% url 'service_panel' %}" class="top-btn back">Panele Dön</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="info-grid">
+        <div class="mini-info-box">
+            <div class="mini-info-label">Toplam Hizmet</div>
+            <div class="mini-info-value">{{ offers_page_obj.paginator.count }}</div>
+        </div>
+
+        <div class="mini-info-box">
+            <div class="mini-info-label">Aktif Plan</div>
+            <div class="mini-info-value {% if current_subscription.key == 'pro' %}gold{% elif current_subscription.key == 'plus' %}red{% endif %}">
+                {{ current_subscription.title }}
+            </div>
+        </div>
+
+        <div class="mini-info-box">
+            <div class="mini-info-label">Bu Sayfadaki Kayıt</div>
+            <div class="mini-info-value">{{ offers|length }}</div>
+        </div>
+    </div>
+
+    <div class="forms-grid">
+        <div class="form-box">
+            <h3>Yeni Hizmet Ekle</h3>
+            <p class="muted-text">Müşterinin seçebileceği hizmet adı ve fiyatını buradan ekleyebilirsin.</p>
+
+            <form method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="form_type" value="offer">
+
+                <div class="form-group">
+                    <label for="title">Hizmet Adı</label>
+                    <input type="text" id="title" name="title" placeholder="Örn: Periyodik Bakım" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="price">Fiyat</label>
+                    <input type="text" id="price" name="price" class="money-input" placeholder="Örn: 5.000" required>
+                </div>
+
+                <button type="submit" class="btn btn-main">Hizmet Ekle</button>
+            </form>
+        </div>
+
+        <div class="offers-box">
+            <h3>Hizmet Listesi</h3>
+            <p class="muted-text">Aşağıdan tüm hizmet kayıtlarını yönetebilirsin.</p>
+
+            {% if offers %}
+                <div class="offers-stack">
+                    {% for offer in offers %}
+                        <div class="offer-item">
+                            <div class="offer-top">
+                                <h4 class="offer-title">{{ offer.title }}</h4>
+                                <span class="price-badge">{{ offer.price|tl_format }}</span>
+                            </div>
+
+                            <div class="offer-note">
+                                Hizmet adını ve fiyatını aşağıdan güncelleyebilirsin. Silme işlemi geri alınamaz.
+                            </div>
+
+                            <div class="inline-form">
+                                <form method="POST">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="form_type" value="update_offer">
+                                    <input type="hidden" name="offer_id" value="{{ offer.id }}">
+
+                                    <div class="inline-form-row">
+                                        <input type="text" name="title" value="{{ offer.title }}" required>
+                                        <input type="text" name="price" class="money-input" value="{{ offer.price|floatformat:0 }}" required>
+                                    </div>
+
+                                    <div class="offer-actions">
+                                        <button type="submit" class="btn btn-update">Güncelle</button>
+                                    </div>
+                                </form>
+
+                                <form method="POST" style="margin-top: 10px;" onsubmit="return confirm('Bu hizmeti silmek istediğine emin misin?');">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="form_type" value="delete_offer">
+                                    <input type="hidden" name="offer_id" value="{{ offer.id }}">
+                                    <button type="submit" class="btn btn-delete">Sil</button>
+                                </form>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                {% if offers_page_obj.paginator.num_pages > 1 %}
+                    <div class="pagination">
+                        {% if offers_page_obj.has_previous %}
+                            <a href="?page={{ offers_page_obj.previous_page_number }}">Önceki</a>
+                        {% endif %}
+
+                        {% for num in offers_page_obj.paginator.page_range %}
+                            {% if offers_page_obj.number == num %}
+                                <span class="current">{{ num }}</span>
+                            {% else %}
+                                <a href="?page={{ num }}">{{ num }}</a>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if offers_page_obj.has_next %}
+                            <a href="?page={{ offers_page_obj.next_page_number }}">Sonraki</a>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            {% else %}
+                <div class="empty-box">
+                    Henüz eklenmiş hizmet bulunmuyor.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+    function formatMoneyInput(value) {
+        value = value.replace(/\D/g, '');
+        if (!value) return '';
+        return value.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const moneyInputs = document.querySelectorAll('.money-input');
+
+        moneyInputs.forEach(function(input) {
+            input.value = formatMoneyInput(input.value);
+
+            input.addEventListener('input', function() {
+                this.value = formatMoneyInput(this.value);
+            });
+        });
+
+        const forms = document.querySelectorAll('form');
+
+        forms.forEach(function(form) {
+            form.addEventListener('submit', function() {
+                const formMoneyInputs = form.querySelectorAll('.money-input');
+                formMoneyInputs.forEach(function(input) {
+                    input.value = input.value.replace(/\./g, '');
+                });
+            });
+        });
+    });
+</script>
+{% endblock %}

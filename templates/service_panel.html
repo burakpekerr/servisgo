@@ -1,0 +1,1542 @@
+{% extends 'base.html' %}
+{% load price_format %}
+
+{% block title %}Servis Paneli - ServisGo{% endblock %}
+
+{% block extra_css %}
+<style>
+    .content {
+        padding: 22px 18px 36px;
+        max-width: 1460px;
+        margin: 0 auto;
+    }
+
+    .welcome-box,
+    .panel-box,
+    .summary-card,
+    .form-box,
+    .list-box,
+    .appointment-section,
+    .review-box {
+        position: relative;
+        background:
+            linear-gradient(180deg, rgba(24,24,24,0.98) 0%, rgba(13,13,13,0.99) 100%);
+        border: 1px solid rgba(255,255,255,0.07);
+        border-radius: 24px;
+        box-shadow:
+            0 18px 48px rgba(0,0,0,0.28),
+            inset 0 1px 0 rgba(255,255,255,0.03);
+        overflow: hidden;
+    }
+
+    .welcome-box::before,
+    .panel-box::before,
+    .summary-card::before,
+    .form-box::before,
+    .list-box::before,
+    .appointment-section::before,
+    .review-box::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: radial-gradient(circle at top right, rgba(229,57,53,0.12), transparent 34%);
+    }
+
+    .panel-box,
+    .form-box,
+    .list-box,
+    .appointment-section,
+    .review-box {
+        padding: 20px;
+        margin-bottom: 16px;
+    }
+
+    .welcome-box {
+        padding: 24px 26px;
+        margin-bottom: 16px;
+        background:
+            radial-gradient(circle at top right, rgba(229,57,53,0.20), transparent 28%),
+            radial-gradient(circle at bottom left, rgba(255,193,7,0.08), transparent 28%),
+            linear-gradient(135deg, #1a1a1a 0%, #101010 58%, #0a0a0a 100%);
+    }
+
+    .welcome-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .welcome-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 18px;
+        flex-wrap: wrap;
+    }
+
+    .welcome-copy {
+        max-width: 860px;
+    }
+
+    .welcome-label {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 8px 14px;
+        border-radius: 999px;
+        background: rgba(229,57,53,0.12);
+        border: 1px solid rgba(229,57,53,0.20);
+        color: #ffb3ad;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.9px;
+        text-transform: uppercase;
+        margin-bottom: 12px;
+    }
+
+    .welcome-title {
+        margin: 0;
+        color: #ffffff;
+        font-size: 32px;
+        font-weight: 800;
+        line-height: 1.06;
+        letter-spacing: -0.8px;
+        text-transform: uppercase;
+    }
+
+    .welcome-subtitle {
+        margin-top: 11px;
+        color: #cfcfcf;
+        font-size: 14px;
+        line-height: 1.8;
+        max-width: 860px;
+    }
+
+    .welcome-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+
+    .hero-btn,
+    .btn-subscription,
+    .btn-profile-edit,
+    .more-link,
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        transition: 0.25s ease;
+        font-weight: 700;
+        border: none;
+        cursor: pointer;
+    }
+
+    .hero-btn {
+        min-height: 44px;
+        padding: 0 15px;
+        border-radius: 14px;
+        font-size: 13px;
+        color: #ffffff;
+        white-space: nowrap;
+    }
+
+    .hero-btn.primary {
+        background: linear-gradient(180deg, #ef5350 0%, #d73434 100%);
+        box-shadow: 0 12px 24px rgba(229,57,53,0.18);
+    }
+
+    .hero-btn.primary:hover {
+        transform: translateY(-1px);
+        background: linear-gradient(180deg, #ff615e 0%, #ca2d2d 100%);
+    }
+
+    .hero-btn.secondary {
+        background: rgba(255,255,255,0.04);
+        border: 1px solid rgba(255,255,255,0.08);
+        color: #f3f3f3;
+    }
+
+    .hero-btn.secondary:hover {
+        background: rgba(255,255,255,0.08);
+    }
+
+    .welcome-meta {
+        margin-top: 16px;
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .welcome-pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 8px 13px;
+        border-radius: 999px;
+        background: rgba(255,255,255,0.04);
+        border: 1px solid rgba(255,255,255,0.08);
+        color: #f0f0f0;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .top-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.2fr) 360px;
+        gap: 16px;
+        margin-bottom: 16px;
+        align-items: start;
+    }
+
+    .service-panel-main {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 16px;
+        align-items: start;
+    }
+
+    .service-main-head {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 230px;
+        gap: 16px;
+        align-items: start;
+    }
+
+    .service-main-info {
+        min-width: 0;
+    }
+
+    .service-title {
+        margin: 0 0 10px 0;
+        color: #ffffff;
+        font-size: 30px;
+        line-height: 1.1;
+        letter-spacing: -0.5px;
+        word-break: break-word;
+    }
+
+    .service-rating-line {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: rgba(255,193,7,0.10);
+        border: 1px solid rgba(255,193,7,0.18);
+        color: #ffd86c;
+        font-size: 13px;
+        font-weight: 800;
+        margin-bottom: 12px;
+    }
+
+    .service-head-note {
+        color: #b8b8b8;
+        font-size: 13px;
+        line-height: 1.8;
+        max-width: 720px;
+    }
+
+    .service-cover-wrap {
+        min-width: 0;
+    }
+
+    .service-cover {
+        width: 100%;
+        height: 165px;
+        border-radius: 22px;
+        overflow: hidden;
+        border: 1px solid rgba(255,255,255,0.08);
+        background:
+            radial-gradient(circle at top right, rgba(255,193,7,0.10), transparent 30%),
+            radial-gradient(circle at bottom left, rgba(229,57,53,0.18), transparent 28%),
+            linear-gradient(135deg, #1e1e1e 0%, #101010 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow:
+            0 16px 30px rgba(0,0,0,0.22),
+            inset 0 1px 0 rgba(255,255,255,0.03);
+    }
+
+    .service-cover img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+
+    .service-cover-placeholder {
+        color: #ffffff;
+        font-size: 18px;
+        font-weight: 800;
+        letter-spacing: 0.3px;
+        text-align: center;
+        padding: 18px;
+        line-height: 1.4;
+    }
+
+    .service-info-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 11px;
+    }
+
+    .service-info-card {
+        background: rgba(255,255,255,0.03);
+        border: 1px solid rgba(255,255,255,0.06);
+        border-radius: 16px;
+        padding: 14px;
+    }
+
+    .service-info-card.full {
+        grid-column: 1 / -1;
+    }
+
+    .service-info-label {
+        color: #9a9a9a;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        margin-bottom: 6px;
+    }
+
+    .service-info-value {
+        color: #fff;
+        font-size: 14px;
+        line-height: 1.7;
+        font-weight: 700;
+        word-break: break-word;
+    }
+
+    .side-panel {
+        display: grid;
+        gap: 12px;
+    }
+
+    .side-panel-card {
+        background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.015));
+        border: 1px solid rgba(255,255,255,0.06);
+        border-radius: 18px;
+        padding: 18px;
+    }
+
+    .side-panel-title {
+        margin: 0 0 10px 0;
+        color: #ffffff;
+        font-size: 22px;
+        letter-spacing: -0.4px;
+    }
+
+    .side-stats {
+        display: grid;
+        gap: 8px;
+    }
+
+    .side-stat {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: center;
+        padding: 11px 0;
+        border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .side-stat:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+
+    .side-stat-label {
+        color: #b8b8b8;
+        font-size: 13px;
+    }
+
+    .side-stat-value {
+        color: #ffffff;
+        font-size: 18px;
+        font-weight: 800;
+        text-align: right;
+    }
+
+    .side-stat-value.accent {
+        color: #ff6b6b;
+    }
+
+    .panel-summary-stack {
+        display: grid;
+        gap: 9px;
+        margin-top: 12px;
+    }
+
+    .mini-summary-card {
+        background: rgba(255,255,255,0.03);
+        border: 1px solid rgba(255,255,255,0.06);
+        border-radius: 15px;
+        padding: 13px;
+    }
+
+    .mini-summary-title {
+        font-size: 12px;
+        color: #a8a8a8;
+        margin-bottom: 7px;
+        line-height: 1.5;
+    }
+
+    .mini-summary-value {
+        font-size: 18px;
+        font-weight: 800;
+        color: #fff;
+        word-break: break-word;
+    }
+
+    .mini-summary-value.red {
+        color: #ff7f7f;
+    }
+
+    .mini-summary-value.green {
+        color: #88e78e;
+    }
+
+    .mini-summary-value.blue {
+        color: #8dc2ff;
+    }
+
+    .subscription-card {
+        padding: 18px;
+        border-radius: 18px;
+        border: 1px solid rgba(255,255,255,0.06);
+        background:
+            radial-gradient(circle at top right, rgba(229,57,53,0.10), transparent 35%),
+            linear-gradient(180deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0.015) 100%);
+    }
+
+    .subscription-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 10px;
+        margin-bottom: 12px;
+        flex-wrap: wrap;
+    }
+
+    .subscription-head h4 {
+        margin: 0;
+        color: #ffffff;
+        font-size: 20px;
+        letter-spacing: -0.3px;
+    }
+
+    .subscription-head p {
+        margin: 6px 0 0 0;
+        color: #bdbdbd;
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    .subscription-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 8px 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 800;
+        border: 1px solid #333;
+        background: #202020;
+        color: #f1f1f1;
+        white-space: nowrap;
+    }
+
+    .subscription-badge.free {
+        color: #dddddd;
+        border-color: #3a3a3a;
+    }
+
+    .subscription-badge.plus {
+        color: #ffb0a9;
+        border-color: rgba(229,57,53,0.30);
+        background: rgba(229,57,53,0.12);
+    }
+
+    .subscription-badge.pro {
+        color: #ffd98c;
+        border-color: rgba(255,193,7,0.26);
+        background: rgba(255,193,7,0.08);
+    }
+
+    .subscription-features {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 9px;
+        margin-top: 12px;
+    }
+
+    .subscription-feature {
+        display: flex;
+        align-items: flex-start;
+        gap: 9px;
+        color: #d8d8d8;
+        font-size: 12px;
+        line-height: 1.7;
+    }
+
+    .subscription-feature-icon {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: rgba(229,57,53,0.12);
+        color: #ff8a80;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 10px;
+        font-weight: 800;
+        flex-shrink: 0;
+        margin-top: 1px;
+    }
+
+    .subscription-footer {
+        margin-top: 15px;
+        display: grid;
+        gap: 10px;
+    }
+
+    .subscription-date {
+        color: #a7a7a7;
+        font-size: 12px;
+        line-height: 1.8;
+    }
+
+    .subscription-warning {
+        margin-top: 10px;
+        padding: 12px 14px;
+        border-radius: 12px;
+        background: rgba(255,193,7,0.10);
+        border: 1px solid rgba(255,193,7,0.18);
+        color: #ffe29a;
+        font-size: 12px;
+        line-height: 1.7;
+    }
+
+    .subscription-actions {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .btn-subscription,
+    .btn-profile-edit {
+        min-height: 43px;
+        padding: 0 14px;
+        border-radius: 12px;
+        font-size: 13px;
+        color: white;
+    }
+
+    .btn-subscription {
+        background: linear-gradient(180deg, #ef5350 0%, #d73434 100%);
+        box-shadow: 0 10px 20px rgba(229,57,53,0.15);
+    }
+
+    .btn-subscription:hover {
+        background: linear-gradient(180deg, #ff615e 0%, #ca2d2d 100%);
+        transform: translateY(-1px);
+    }
+
+    .btn-profile-edit {
+        background: rgba(255,255,255,0.04);
+        border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .btn-profile-edit:hover {
+        background: rgba(255,255,255,0.08);
+    }
+
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 10px;
+        margin-bottom: 16px;
+    }
+
+    .summary-card {
+        margin-bottom: 0;
+        padding: 15px 15px 14px;
+        min-height: 96px;
+    }
+
+    .summary-card h3 {
+        margin: 0 0 8px 0;
+        font-size: 11px;
+        color: #a9a9a9;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .summary-value {
+        font-size: 21px;
+        font-weight: 800;
+        color: #fff;
+        line-height: 1.2;
+        word-break: break-word;
+    }
+
+    .summary-accent {
+        color: #ff6c6c;
+    }
+
+    .forms-grid {
+        display: grid;
+        grid-template-columns: 320px minmax(0, 1fr);
+        gap: 16px;
+        margin-bottom: 16px;
+        align-items: start;
+    }
+
+    .form-box h3,
+    .list-box h3,
+    .review-box h3,
+    .appointment-section h3,
+    .panel-box h3 {
+        margin: 0 0 8px 0;
+        font-size: 23px;
+        color: white;
+        letter-spacing: -0.4px;
+    }
+
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 10px;
+        flex-wrap: wrap;
+    }
+
+    .section-header h3 {
+        margin: 0;
+    }
+
+    .more-link {
+        color: #ff9f97;
+        font-size: 12px;
+        padding: 8px 12px;
+        border-radius: 999px;
+        border: 1px solid rgba(229,57,53,0.20);
+        background: rgba(229,57,53,0.08);
+        white-space: nowrap;
+    }
+
+    .more-link:hover {
+        background: rgba(229,57,53,0.14);
+        color: #ffbbb5;
+    }
+
+    .muted-text {
+        color: #a8a8a8;
+        font-size: 13px;
+        margin-bottom: 14px;
+        line-height: 1.7;
+    }
+
+    .form-group {
+        margin-bottom: 12px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 7px;
+        font-weight: 700;
+        font-size: 13px;
+        color: #f1f1f1;
+    }
+
+    .form-group input {
+        width: 100%;
+        padding: 12px 13px;
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 12px;
+        background: linear-gradient(180deg, rgba(8,8,8,0.98) 0%, rgba(14,14,14,0.98) 100%);
+        color: white;
+        font-size: 14px;
+        box-sizing: border-box;
+        transition: 0.25s ease;
+    }
+
+    .form-group input:focus {
+        outline: none;
+        border-color: #e53935;
+        box-shadow: 0 0 0 4px rgba(229,57,53,0.10);
+        transform: translateY(-1px);
+    }
+
+    .btn {
+        display: inline-flex;
+        min-height: 42px;
+        padding: 0 14px;
+        border-radius: 12px;
+        text-decoration: none;
+        font-weight: 700;
+        color: white;
+        font-size: 13px;
+        cursor: pointer;
+        transition: 0.25s ease;
+    }
+
+    .btn-main {
+        background: linear-gradient(180deg, #ef5350 0%, #d73434 100%);
+        width: 100%;
+        margin-top: 6px;
+        box-shadow: 0 10px 20px rgba(229,57,53,0.14);
+    }
+
+    .btn-main:hover {
+        transform: translateY(-1px);
+        background: linear-gradient(180deg, #ff615e 0%, #ca2d2d 100%);
+    }
+
+    .btn-approve {
+        background: rgba(46,125,50,0.16);
+        border: 1px solid rgba(46,125,50,0.26);
+        color: #bff4c2;
+    }
+
+    .btn-approve:hover {
+        background: rgba(46,125,50,0.24);
+    }
+
+    .btn-reject {
+        background: rgba(198,40,40,0.14);
+        border: 1px solid rgba(198,40,40,0.26);
+        color: #ffb5b2;
+    }
+
+    .btn-reject:hover {
+        background: rgba(198,40,40,0.22);
+    }
+
+    .offer-list-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .offer-item,
+    .review-item {
+        background: rgba(255,255,255,0.03);
+        border: 1px solid rgba(255,255,255,0.06);
+        border-radius: 16px;
+        padding: 14px;
+        margin-bottom: 0;
+    }
+
+    .offer-title {
+        font-size: 15px;
+        font-weight: 800;
+        color: white;
+        margin-bottom: 8px;
+        line-height: 1.4;
+    }
+
+    .price-badge {
+        display: inline-block;
+        margin-top: 5px;
+        background-color: rgba(229,57,53,0.12);
+        color: #ff8c8c;
+        padding: 7px 11px;
+        border-radius: 999px;
+        font-weight: 800;
+        font-size: 12px;
+    }
+
+    .appointment-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .appointment-card {
+        background: rgba(255,255,255,0.03);
+        border: 1px solid rgba(255,255,255,0.06);
+        border-radius: 18px;
+        padding: 15px;
+    }
+
+    .appointment-card.pending {
+        border-color: rgba(255,193,7,0.18);
+    }
+
+    .appointment-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 10px;
+        margin-bottom: 10px;
+    }
+
+    .appointment-top h4 {
+        margin: 0;
+        font-size: 15px;
+        color: white;
+        line-height: 1.4;
+    }
+
+    .status {
+        display: inline-block;
+        padding: 7px 10px;
+        border-radius: 999px;
+        font-weight: 800;
+        font-size: 11px;
+        white-space: nowrap;
+    }
+
+    .status.pending {
+        background-color: rgba(255,193,7,0.14);
+        color: #ffd24a;
+        border: 1px solid rgba(255,193,7,0.18);
+    }
+
+    .appointment-details {
+        display: grid;
+        gap: 7px;
+        margin-bottom: 10px;
+    }
+
+    .appointment-detail {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        color: #d6d6d6;
+        font-size: 13px;
+        line-height: 1.6;
+        padding-bottom: 7px;
+        border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .appointment-detail:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+
+    .appointment-detail span:first-child {
+        color: #9f9f9f;
+        white-space: nowrap;
+    }
+
+    .appointment-detail span:last-child {
+        color: #ffffff;
+        font-weight: 700;
+        text-align: right;
+    }
+
+    .contact-box {
+        margin-top: 10px;
+        padding: 12px 13px;
+        border-radius: 14px;
+        background: rgba(255,255,255,0.03);
+        border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .contact-box-label {
+        color: #9f9f9f;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 7px;
+    }
+
+    .contact-row {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 12px;
+        line-height: 1.7;
+        color: #d9d9d9;
+        padding: 4px 0;
+    }
+
+    .contact-row span:first-child {
+        color: #a2a2a2;
+        white-space: nowrap;
+    }
+
+    .contact-row a,
+    .contact-row span:last-child {
+        color: #ffffff;
+        font-weight: 700;
+        text-align: right;
+        word-break: break-word;
+        text-decoration: none;
+    }
+
+    .contact-row a:hover {
+        color: #ff9f97;
+    }
+
+    .payment-breakdown {
+        margin-top: 11px;
+        padding: 12px;
+        border-radius: 14px;
+        background: rgba(0,0,0,0.22);
+        border: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .payment-breakdown-title {
+        margin: 0 0 8px 0;
+        font-size: 12px;
+        font-weight: 800;
+        color: #f1f1f1;
+        letter-spacing: 0.4px;
+        text-transform: uppercase;
+    }
+
+    .payment-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 5px 0;
+        color: #d1d1d1;
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    .payment-row span:last-child {
+        text-align: right;
+        font-weight: 700;
+        color: #ffffff;
+    }
+
+    .payment-row.total {
+        margin-top: 5px;
+        padding-top: 8px;
+        border-top: 1px solid rgba(255,255,255,0.08);
+        font-weight: 800;
+    }
+
+    .appointment-note {
+        margin-top: 10px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        background-color: rgba(255,255,255,0.03);
+        border: 1px solid rgba(255,255,255,0.05);
+        color: #d8d8d8;
+        font-size: 12px;
+        line-height: 1.7;
+    }
+
+    .button-group {
+        margin-top: 11px;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .empty-box {
+        background: rgba(255,255,255,0.03);
+        border: 1px dashed rgba(255,255,255,0.12);
+        padding: 16px;
+        border-radius: 16px;
+        color: #aaa;
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    .preview-note {
+        margin-top: 11px;
+        padding-top: 11px;
+        border-top: 1px solid rgba(255,255,255,0.06);
+        color: #9e9e9e;
+        font-size: 12px;
+        line-height: 1.7;
+    }
+
+    .reviews-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .review-rating {
+        color: #ffd24a;
+        font-size: 13px;
+        font-weight: 700;
+        margin-bottom: 9px;
+    }
+
+    .review-text {
+        color: #dddddd;
+        font-size: 13px;
+        line-height: 1.7;
+        margin-bottom: 10px;
+    }
+
+    .review-date {
+        color: #999;
+        font-size: 12px;
+    }
+
+    @media (max-width: 1320px) {
+        .summary-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .appointment-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 1100px) {
+        .top-grid,
+        .forms-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .service-main-head {
+            grid-template-columns: 1fr;
+        }
+
+        .service-cover {
+            height: 210px;
+        }
+
+        .subscription-actions {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 900px) {
+        .content {
+            padding: 18px 12px 30px;
+        }
+
+        .summary-grid,
+        .offer-list-grid,
+        .appointment-grid,
+        .reviews-grid,
+        .service-info-grid,
+        .subscription-actions {
+            grid-template-columns: 1fr;
+        }
+
+        .welcome-top {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .welcome-actions {
+            width: 100%;
+        }
+
+        .hero-btn {
+            width: 100%;
+        }
+
+        .welcome-title {
+            font-size: 27px;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .summary-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .appointment-top {
+            display: grid;
+            grid-template-columns: 1fr;
+        }
+
+        .payment-row,
+        .appointment-detail,
+        .contact-row {
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .section-header {
+            align-items: flex-start;
+        }
+
+        .welcome-box,
+        .panel-box,
+        .form-box,
+        .list-box,
+        .appointment-section,
+        .review-box {
+            padding: 17px;
+            border-radius: 20px;
+        }
+
+        .welcome-meta {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="content">
+
+    {% if service %}
+    <div class="welcome-box">
+        <div class="welcome-content">
+            <div class="welcome-top">
+                <div class="welcome-copy">
+                    <div class="welcome-label">Servis Paneli</div>
+
+                    <h1 class="welcome-title">
+                        Hoş Geldiniz <span>{{ service.service_name }}</span>
+                    </h1>
+
+                    <div class="welcome-subtitle">
+                        ServisGo üzerinde hizmetlerini öne çıkarabilir, randevularını yönetebilir, müşteri yorumlarını takip edebilir ve servis profilini profesyonel şekilde güncelleyebilirsin.
+                    </div>
+
+                    <div class="welcome-meta">
+                        <div class="welcome-pill">Plan: {{ current_subscription.title }}</div>
+                        <div class="welcome-pill">Toplam Hizmet: {{ offers_total_count }}</div>
+                        <div class="welcome-pill">Toplam Yorum: {{ review_count }}</div>
+                    </div>
+                </div>
+
+                <div class="welcome-actions">
+                    <a href="{% url 'service_profile_edit_page' %}" class="hero-btn secondary">Profili Düzenle</a>
+                    <a href="{% url 'subscription_page' %}" class="hero-btn primary">Abonelik Planlarını Gör</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="top-grid">
+        <div class="panel-box">
+            <div class="service-panel-main">
+                <div class="service-main-head">
+                    <div class="service-main-info">
+                        <h1 class="service-title">{{ service.service_name }}</h1>
+
+                        <div class="service-rating-line">
+                            {% if average_rating %}
+                                ⭐ {{ average_rating|floatformat:1 }} / 5 Ortalama Puan
+                            {% else %}
+                                ⭐ 0 / 5 Ortalama Puan
+                            {% endif %}
+                        </div>
+
+                        <div class="service-head-note">
+                            Servis bilgilerin burada daha kompakt ve premium bir vitrin yapısında gösterilir.
+                        </div>
+                    </div>
+
+                    <div class="service-cover-wrap">
+                        <div class="service-cover">
+                            {% if service.service_image %}
+                                <img src="{{ service.service_image.url }}" alt="{{ service.service_name }}">
+                            {% else %}
+                                <div class="service-cover-placeholder">
+                                    {{ service.service_name }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="service-info-grid">
+                    <div class="service-info-card">
+                        <div class="service-info-label">Yetkili</div>
+                        <div class="service-info-value">{{ service.owner_name }}</div>
+                    </div>
+
+                    <div class="service-info-card">
+                        <div class="service-info-label">Telefon</div>
+                        <div class="service-info-value">{{ service.phone }}</div>
+                    </div>
+
+                    <div class="service-info-card">
+                        <div class="service-info-label">Konum</div>
+                        <div class="service-info-value">{{ service.city }} / {{ service.district }}</div>
+                    </div>
+
+                    <div class="service-info-card">
+                        <div class="service-info-label">Çalışma Saatleri</div>
+                        <div class="service-info-value">{{ service.working_hours }}</div>
+                    </div>
+
+                    <div class="service-info-card">
+                        <div class="service-info-label">IBAN</div>
+                        <div class="service-info-value">{{ service.iban|default:"Belirtilmedi" }}</div>
+                    </div>
+
+                    <div class="service-info-card full">
+                        <div class="service-info-label">Adres</div>
+                        <div class="service-info-value">{{ service.address }}</div>
+                    </div>
+
+                    {% if service.description %}
+                        <div class="service-info-card full">
+                            <div class="service-info-label">Açıklama</div>
+                            <div class="service-info-value">{{ service.description }}</div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="side-panel">
+            <div class="side-panel-card">
+                <h3 class="side-panel-title">Panel Özeti</h3>
+
+                <div class="side-stats">
+                    <div class="side-stat">
+                        <div class="side-stat-label">Toplam Hizmet</div>
+                        <div class="side-stat-value">{{ offers_total_count }}</div>
+                    </div>
+
+                    <div class="side-stat">
+                        <div class="side-stat-label">Toplam Randevu</div>
+                        <div class="side-stat-value">{{ appointments|length }}</div>
+                    </div>
+
+                    <div class="side-stat">
+                        <div class="side-stat-label">Toplam Yorum</div>
+                        <div class="side-stat-value">{{ review_count }}</div>
+                    </div>
+
+                    <div class="side-stat">
+                        <div class="side-stat-label">Ortalama Puan</div>
+                        <div class="side-stat-value accent">
+                            {% if average_rating %}
+                                ⭐ {{ average_rating|floatformat:1 }} / 5
+                            {% else %}
+                                ⭐ 0 / 5
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel-summary-stack">
+                    <div class="mini-summary-card">
+                        <div class="mini-summary-title">Toplam Brüt Kazanç</div>
+                        <div class="mini-summary-value blue">{{ total_gross_earnings|tl_format }}</div>
+                    </div>
+
+                    <div class="mini-summary-card">
+                        <div class="mini-summary-title">Toplam Platform Kesintisi (%{{ commission_rate }})</div>
+                        <div class="mini-summary-value red">{{ total_commission_amount|tl_format }}</div>
+                    </div>
+
+                    <div class="mini-summary-card">
+                        <div class="mini-summary-title">Hesabına Yansıyan Net Kazanç</div>
+                        <div class="mini-summary-value green">{{ total_net_earnings|tl_format }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="subscription-card">
+                <div class="subscription-head">
+                    <div>
+                        <h4>Abonelik Durumu</h4>
+                        <p>Planını yöneterek vitrininin görünürlüğünü ve premium avantajlarını artır.</p>
+                    </div>
+
+                    <div class="subscription-badge {% if current_subscription.key == 'plus' %}plus{% elif current_subscription.key == 'pro' %}pro{% else %}free{% endif %}">
+                        {{ current_subscription.title }}
+                    </div>
+                </div>
+
+                <div class="subscription-features">
+                    {% for feature in current_subscription.features|slice:":4" %}
+                        <div class="subscription-feature">
+                            <span class="subscription-feature-icon">✓</span>
+                            <span>{{ feature }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <div class="subscription-footer">
+                    <div>
+                        <div class="subscription-date">
+                            {% if is_subscription_active and subscription_end %}
+                                <strong>Mevcut Plan:</strong> {{ current_subscription.title }}<br>
+                                <strong>Plan Bitiş Tarihi:</strong> {{ subscription_end|date:"d.m.Y H:i" }}<br>
+                                <strong>Kalan Süre:</strong> {{ remaining_subscription_days }} gün
+                            {% else %}
+                                <strong>Mevcut Plan:</strong> Temel / Ücretsiz<br>
+                                <strong>Durum:</strong> Şu anda ücretsiz temel planı kullanıyorsun.
+                            {% endif %}
+                        </div>
+
+                        {% if is_subscription_expiring_soon %}
+                            <div class="subscription-warning">
+                                Aboneliğinin bitmesine az kaldı. Süre dolunca hesabın otomatik olarak ücretsiz plana geçer.
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="subscription-actions">
+                        <a href="{% url 'service_profile_edit_page' %}" class="btn-profile-edit">Profili Düzenle</a>
+                        <a href="{% url 'subscription_page' %}" class="btn-subscription">Abonelik Planlarını Gör</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="summary-grid">
+        <div class="summary-card">
+            <h3>Bekleyen</h3>
+            <div class="summary-value">{{ pending_count }}</div>
+        </div>
+
+        <div class="summary-card">
+            <h3>Onaylanan</h3>
+            <div class="summary-value">{{ approved_count }}</div>
+        </div>
+
+        <div class="summary-card">
+            <h3>Tamamlanan</h3>
+            <div class="summary-value">{{ completed_count }}</div>
+        </div>
+
+        <div class="summary-card">
+            <h3>Reddedilen</h3>
+            <div class="summary-value">{{ rejected_count }}</div>
+        </div>
+
+        <div class="summary-card">
+            <h3>Toplam Yorum</h3>
+            <div class="summary-value">{{ review_count }}</div>
+        </div>
+
+        <div class="summary-card">
+            <h3>Net Kazanç</h3>
+            <div class="summary-value summary-accent">{{ total_net_earnings|tl_format }}</div>
+        </div>
+    </div>
+
+    <div class="forms-grid">
+        <div class="form-box">
+            <h3>Hizmet Ekle</h3>
+            <p class="muted-text">Müşterinin seçebileceği hizmet adı ve fiyatını ekleyin.</p>
+
+            <form method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="form_type" value="offer">
+
+                <div class="form-group">
+                    <label for="title">Hizmet Adı</label>
+                    <input type="text" id="title" name="title" placeholder="Örn: Periyodik Bakım" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="price">Fiyat</label>
+                    <input type="text" id="price" name="price" class="money-input" placeholder="Örn: 5.000" required>
+                </div>
+
+                <button type="submit" class="btn btn-main">Hizmet Ekle</button>
+            </form>
+        </div>
+
+        <div class="list-box">
+            <div class="section-header">
+                <h3>Hizmet Listem</h3>
+                <a href="{% url 'service_offers_page' %}" class="more-link">Daha Fazla Gör</a>
+            </div>
+            <p class="muted-text">Panelde yalnızca kısa önizleme gösterilir. Tüm hizmetleri ayrı sayfada görebilirsin.</p>
+
+            {% if offers %}
+                <div class="offer-list-grid">
+                    {% for offer in offers %}
+                        <div class="offer-item">
+                            <div class="offer-title">{{ offer.title }}</div>
+                            <span class="price-badge">{{ offer.price|tl_format }}</span>
+
+                            <div class="preview-note">
+                                Toplam {{ offers_total_count }} hizmet kaydın var. Güncelleme ve silme işlemlerinin tamamı detay sayfasında yapılır.
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-box">
+                    Henüz eklenmiş hizmet bulunmuyor.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="appointment-section">
+        <div class="section-header">
+            <h3>Bekleyen Randevular</h3>
+            <a href="{% url 'service_appointments_page' %}" class="more-link">Daha Fazla Gör</a>
+        </div>
+        <p class="muted-text">Panelde sınırlı sayıda önizleme gösterilir. Tüm randevuları ayrı sayfada durumlarına göre görebilirsin.</p>
+
+        {% if pending_appointments %}
+            <div class="appointment-grid">
+                {% for appointment in pending_appointments %}
+                    <div class="appointment-card pending">
+                        <div class="appointment-top">
+                            <div>
+                                <span class="status pending">Bekliyor</span>
+                                <h4>{{ appointment.customer.full_name }}</h4>
+                            </div>
+                        </div>
+
+                        <div class="appointment-details">
+                            <div class="appointment-detail">
+                                <span>Tarih</span>
+                                <span>{{ appointment.appointment_date }}</span>
+                            </div>
+
+                            <div class="appointment-detail">
+                                <span>Saat</span>
+                                <span>{{ appointment.appointment_time }}</span>
+                            </div>
+
+                            <div class="appointment-detail">
+                                <span>Hizmet</span>
+                                <span>{{ appointment.service_type }}</span>
+                            </div>
+
+                            {% if appointment.vehicle %}
+                                <div class="appointment-detail">
+                                    <span>Araç</span>
+                                    <span>{{ appointment.get_vehicle_identity_display }}</span>
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="contact-box">
+                            <div class="contact-box-label">Müşteri İletişim</div>
+                            <div class="contact-row">
+                                <span>Telefon</span>
+                                <a href="tel:{{ appointment.customer.phone }}">{{ appointment.customer.phone|default:"Belirtilmedi" }}</a>
+                            </div>
+                            <div class="contact-row">
+                                <span>E-posta</span>
+                                <a href="mailto:{{ appointment.customer.email }}">{{ appointment.customer.email|default:"Belirtilmedi" }}</a>
+                            </div>
+                        </div>
+
+                        {% if appointment.payment_status == 'paid' %}
+                            <div class="payment-breakdown">
+                                <div class="payment-breakdown-title">Ödeme Özeti</div>
+                                <div class="payment-row">
+                                    <span>Hizmet Tutarı</span>
+                                    <span>{{ appointment.gross_amount|tl_format }}</span>
+                                </div>
+                                <div class="payment-row">
+                                    <span>Platform Kesintisi (%{{ appointment.commission_rate }})</span>
+                                    <span>{{ appointment.commission_amount|tl_format }}</span>
+                                </div>
+                                <div class="payment-row total">
+                                    <span>Hesaba Yansıyacak Net Tutar</span>
+                                    <span>{{ appointment.net_amount|tl_format }}</span>
+                                </div>
+                            </div>
+                        {% else %}
+                            <div class="payment-breakdown">
+                                <div class="payment-breakdown-title">Ödeme Bilgisi</div>
+                                <div class="payment-row total">
+                                    <span>Ödenen Ücret</span>
+                                    <span>{{ appointment.paid_amount|tl_format }}</span>
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        {% if appointment.note %}
+                            <div class="appointment-note">
+                                <strong>Müşteri Notu:</strong> {{ appointment.note }}
+                            </div>
+                        {% endif %}
+
+                        <div class="button-group">
+                            <a href="{% url 'update_appointment_status' appointment.id 'approved' %}" class="btn btn-approve">Onayla</a>
+                            <a href="{% url 'update_appointment_status' appointment.id 'rejected' %}" class="btn btn-reject">Reddet</a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+
+            {% if pending_count > pending_preview_count %}
+                <div class="preview-note">
+                    Panelde ilk {{ pending_preview_count }} bekleyen randevu gösteriliyor. Kalan kayıtları görmek için “Daha Fazla Gör” alanını kullan.
+                </div>
+            {% endif %}
+        {% else %}
+            <div class="empty-box">Bekleyen randevu bulunmuyor.</div>
+        {% endif %}
+    </div>
+
+    <div class="review-box">
+        <div class="section-header">
+            <h3>Müşteri Yorumları</h3>
+            <a href="{% url 'service_reviews_page' %}" class="more-link">Daha Fazla Gör</a>
+        </div>
+        <p class="muted-text">Panelde yalnızca son 2 yorum gösterilir. Tüm yorumlar ayrı sayfada listelenir.</p>
+
+        {% if reviews %}
+            <div class="reviews-grid">
+                {% for review in reviews|slice:":2" %}
+                    <div class="review-item">
+                        <div class="offer-title">{{ review.customer.full_name }}</div>
+                        <div class="review-rating">⭐ {{ review.rating }}</div>
+                        <div class="review-text">{{ review.comment }}</div>
+                        <p class="review-date">{{ review.created_at|date:"d.m.Y H:i" }}</p>
+                    </div>
+                {% endfor %}
+            </div>
+
+            {% if review_count > 2 %}
+                <div class="preview-note">
+                    Panelde son 2 yorum gösteriliyor. Kalan yorumları görmek için “Daha Fazla Gör” alanını kullan.
+                </div>
+            {% endif %}
+        {% else %}
+            <div class="empty-box">
+                Bu servis için henüz yorum yapılmamış.
+            </div>
+        {% endif %}
+    </div>
+
+</div>
+
+<script>
+    function formatMoneyInput(value) {
+        value = value.replace(/\D/g, '');
+        if (!value) return '';
+        return value.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const moneyInputs = document.querySelectorAll('.money-input');
+
+        moneyInputs.forEach(function(input) {
+            input.value = formatMoneyInput(input.value);
+
+            input.addEventListener('input', function() {
+                this.value = formatMoneyInput(this.value);
+            });
+        });
+
+        const forms = document.querySelectorAll('form');
+
+        forms.forEach(function(form) {
+            form.addEventListener('submit', function() {
+                const formMoneyInputs = form.querySelectorAll('.money-input');
+                formMoneyInputs.forEach(function(input) {
+                    input.value = input.value.replace(/\./g, '');
+                });
+            });
+        });
+    });
+</script>
+{% endblock %}

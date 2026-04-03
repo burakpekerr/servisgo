@@ -1,0 +1,985 @@
+{% extends 'base.html' %}
+{% load price_format %}
+
+{% block title %}Ödeme - ServisGo{% endblock %}
+
+{% block extra_css %}
+<style>
+    .payment-page {
+        min-height: calc(100vh - 78px);
+        background:
+            linear-gradient(rgba(8,8,8,.84), rgba(12,12,12,.9)),
+            radial-gradient(circle at top left, rgba(229,57,53,.10), transparent 26%),
+            url('/static/images/hero-bg.png') center/cover no-repeat fixed;
+    }
+
+    .payment-wrap {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 24px 16px 34px;
+    }
+
+    .payment-grid {
+        display: grid;
+        grid-template-columns: 1.1fr .9fr;
+        gap: 18px;
+        align-items: start;
+    }
+
+    .panel {
+        background: rgba(20,20,20,.82);
+        border: 1px solid rgba(255,255,255,.07);
+        border-radius: 22px;
+        box-shadow: 0 14px 34px rgba(0,0,0,.24);
+        backdrop-filter: blur(8px);
+    }
+
+    .main-panel { padding: 22px; }
+    .side-panel {
+        padding: 20px;
+        position: sticky;
+        top: 22px;
+    }
+
+    .top-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 14px;
+        flex-wrap: wrap;
+    }
+
+    .back-btn,
+    .ghost-btn {
+        border: 1px solid rgba(255,255,255,.10);
+        background: rgba(255,255,255,.04);
+        color: #fff;
+        border-radius: 12px;
+        padding: 10px 16px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: .2s ease;
+        text-decoration: none;
+    }
+
+    .back-btn:hover,
+    .ghost-btn:hover {
+        background: rgba(255,255,255,.08);
+    }
+
+    .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(229,57,53,.12);
+        border: 1px solid rgba(229,57,53,.26);
+        color: #ffd1cf;
+        padding: 8px 14px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: .4px;
+        text-transform: uppercase;
+        margin-bottom: 12px;
+    }
+
+    .badge::before {
+        content: "";
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #e53935;
+        box-shadow: 0 0 12px rgba(229,57,53,.55);
+    }
+
+    .payment-title {
+        font-size: clamp(28px, 3vw, 42px);
+        margin: 0 0 8px;
+        text-align: center;
+        line-height: 1.1;
+    }
+
+    .payment-subtitle {
+        color: #cfcfcf;
+        font-size: 15px;
+        text-align: center;
+        line-height: 1.7;
+        margin: 0 0 18px;
+    }
+
+    .warn-box,
+    .section-box,
+    .info-box,
+    .coupon-box,
+    .form-box {
+        background: rgba(255,255,255,.03);
+        border: 1px solid rgba(255,255,255,.06);
+        border-radius: 18px;
+    }
+
+    .warn-box {
+        padding: 14px 16px;
+        margin-bottom: 16px;
+        color: #f4df9b;
+        line-height: 1.7;
+        font-size: 14px;
+        border-color: rgba(255,193,7,.24);
+        background: rgba(255,193,7,.08);
+    }
+
+    .warn-box strong { color: #fff0b3; }
+
+    .section-box,
+    .coupon-box,
+    .form-box {
+        padding: 18px;
+        margin-bottom: 16px;
+    }
+
+    .section-title {
+        margin: 0 0 14px;
+        font-size: 22px;
+        line-height: 1.2;
+    }
+
+    .summary-list {
+        display: grid;
+        gap: 10px;
+    }
+
+    .summary-row {
+        display: grid;
+        grid-template-columns: 150px 1fr;
+        gap: 14px;
+        align-items: start;
+        padding: 10px 0;
+        border-bottom: 1px solid rgba(255,255,255,.06);
+    }
+
+    .summary-row:last-child { border-bottom: none; }
+
+    .summary-label {
+        color: #a9a9a9;
+        font-size: 13px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .3px;
+    }
+
+    .summary-value {
+        color: #fff;
+        text-align: right;
+        line-height: 1.6;
+        word-break: break-word;
+    }
+
+    .discount-row .summary-label,
+    .discount-row .summary-value {
+        color: #7CFC98;
+        font-weight: 700;
+    }
+
+    .total-row {
+        margin-top: 4px;
+        padding-top: 14px;
+        border-top: 1px solid rgba(255,255,255,.08);
+    }
+
+    .total-row .summary-label,
+    .total-row .summary-value {
+        font-size: 17px;
+        font-weight: 800;
+        color: #fff;
+    }
+
+    .price-highlight {
+        color: #ffcc00;
+        font-weight: 800;
+    }
+
+    .coupon-text,
+    .side-text,
+    .side-note-text {
+        color: #cfcfcf;
+        font-size: 14px;
+        line-height: 1.7;
+    }
+
+    .coupon-text { margin: 0 0 14px; }
+
+    .coupon-row,
+    .form-grid {
+        display: grid;
+        gap: 14px;
+    }
+
+    .coupon-row { grid-template-columns: 1fr auto; align-items: end; }
+    .form-grid { grid-template-columns: 1fr 1fr; }
+
+    .full-width { grid-column: 1 / -1; }
+
+    .field label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 700;
+        font-size: 14px;
+        color: #fff;
+    }
+
+    .field input {
+        width: 100%;
+        height: 48px;
+        padding: 0 14px;
+        border: 1px solid rgba(255,255,255,.08);
+        border-radius: 12px;
+        background: rgba(10,10,10,.92);
+        color: #fff;
+        font-size: 14px;
+        box-sizing: border-box;
+    }
+
+    .field input:focus {
+        outline: none;
+        border-color: rgba(229,57,53,.60);
+        box-shadow: 0 0 0 4px rgba(229,57,53,.12);
+    }
+
+    .coupon-btn,
+    .payment-btn {
+        border: none;
+        border-radius: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: .2s ease;
+    }
+
+    .coupon-btn {
+        min-width: 120px;
+        height: 48px;
+        padding: 0 16px;
+        background: rgba(255,255,255,.06);
+        color: #fff;
+        border: 1px solid rgba(255,255,255,.08);
+    }
+
+    .coupon-btn:hover { background: rgba(255,255,255,.10); }
+
+    .payment-btn {
+        width: 100%;
+        height: 50px;
+        background: linear-gradient(135deg, #ef5350, #e53935);
+        color: #fff;
+        font-size: 15px;
+        box-shadow: 0 10px 22px rgba(229,57,53,.25);
+    }
+
+    .payment-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 14px 26px rgba(229,57,53,.30);
+    }
+
+    .coupon-status {
+        margin-top: 12px;
+        padding: 12px 14px;
+        border-radius: 12px;
+        font-size: 14px;
+        line-height: 1.7;
+        display: none;
+    }
+
+    .coupon-status.show { display: block; }
+    .coupon-status.success {
+        background: rgba(46,125,50,.12);
+        border: 1px solid rgba(46,125,50,.28);
+        color: #bdf4c2;
+    }
+    .coupon-status.error {
+        background: rgba(229,57,53,.10);
+        border: 1px solid rgba(229,57,53,.24);
+        color: #ffb4b0;
+    }
+
+    .coupon-list-note,
+    .side-note {
+        margin-top: 12px;
+        color: #9d9d9d;
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    .error-text {
+        color: #ff8f8f;
+        font-size: 13px;
+        margin-top: 6px;
+        display: none;
+    }
+
+    .error-text.show { display: block; }
+
+    .side-title {
+        margin: 0 0 10px;
+        font-size: 24px;
+        line-height: 1.2;
+    }
+
+    .side-list {
+        display: grid;
+        gap: 12px;
+        margin: 14px 0;
+    }
+
+    .side-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 12px 0;
+        border-bottom: 1px solid rgba(255,255,255,.06);
+    }
+
+    .side-item:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+
+    .side-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 12px;
+        background: rgba(229,57,53,.13);
+        color: #ffb6b2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 15px;
+        flex-shrink: 0;
+    }
+
+    .side-item strong {
+        display: block;
+        margin-bottom: 4px;
+        color: #fff;
+        font-size: 14px;
+    }
+
+    .side-item span {
+        display: block;
+        color: #d1d1d1;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .success-modal,
+    .confirm-modal {
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,.55);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+        padding: 20px;
+    }
+
+    .success-modal.show,
+    .confirm-modal.show { display: flex; }
+
+    .modal-box {
+        width: 100%;
+        max-width: 450px;
+        background: #1c1c1c;
+        border-radius: 18px;
+        padding: 26px;
+        text-align: center;
+        box-shadow: 0 10px 30px rgba(0,0,0,.45);
+    }
+
+    .success-box { border: 1px solid #1f7a3d; }
+    .confirm-box { border: 1px solid rgba(255,193,7,.28); }
+
+    .modal-icon {
+        width: 68px;
+        height: 68px;
+        margin: 0 auto 18px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 32px;
+        font-weight: bold;
+        color: #fff;
+    }
+
+    .success-box .modal-icon { background: #1f7a3d; }
+    .confirm-box .modal-icon { background: #9c6b00; }
+
+    .modal-title {
+        font-size: 26px;
+        margin: 0 0 10px;
+    }
+
+    .success-box .modal-title { color: #7CFC98; }
+    .confirm-box .modal-title { color: #ffd66b; }
+
+    .modal-text {
+        font-size: 15px;
+        line-height: 1.7;
+        margin: 0;
+    }
+
+    .success-box .modal-text { color: #d6ffd6; }
+    .confirm-box .modal-text { color: #f1e2b3; }
+
+    .confirm-actions {
+        display: flex;
+        gap: 12px;
+        margin-top: 22px;
+    }
+
+    .confirm-btn {
+        flex: 1;
+        border: none;
+        border-radius: 12px;
+        padding: 13px 16px;
+        font-weight: 700;
+        cursor: pointer;
+        font-size: 14px;
+        transition: .2s ease;
+    }
+
+    .confirm-btn.stay {
+        background: #2a2a2a;
+        color: #fff;
+    }
+
+    .confirm-btn.stay:hover { background: #363636; }
+
+    .confirm-btn.leave {
+        background: #e53935;
+        color: #fff;
+    }
+
+    .confirm-btn.leave:hover { background: #c62828; }
+
+    @media (max-width: 992px) {
+        .payment-page { background-attachment: scroll; }
+        .payment-grid { grid-template-columns: 1fr; }
+        .side-panel { position: static; }
+    }
+
+    @media (max-width: 768px) {
+        .payment-wrap { padding: 20px 14px 28px; }
+        .main-panel, .side-panel, .section-box, .coupon-box, .form-box { padding: 16px; }
+        .summary-row { grid-template-columns: 1fr; gap: 6px; }
+        .summary-value { text-align: left; }
+        .coupon-row, .form-grid, .confirm-actions { grid-template-columns: 1fr; flex-direction: column; }
+        .full-width { grid-column: auto; }
+        .payment-title { font-size: 30px; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="payment-page">
+    <div class="payment-wrap">
+        <div class="payment-grid">
+            <div class="panel main-panel">
+                <div class="top-row">
+                    <button type="button" class="back-btn" id="backButton">← Geri Dön</button>
+                </div>
+
+                <div class="badge">Ödeme adımı</div>
+                <h1 class="payment-title">Ödeme Ekranı</h1>
+                <p class="payment-subtitle">
+                    Randevu bilgilerini ve ödeme detaylarını kontrol ederek işlemi tamamlayabilirsin.
+                </p>
+
+                <div class="warn-box">
+                    <strong>Önemli Bilgilendirme:</strong> Bu ekrandan ödeme tamamlanmadan çıkarsan seçtiğin randevu işlemi iptal edilir ve sistemde kaydedilmez.
+                </div>
+
+                <div class="section-box">
+                    <h3 class="section-title">Randevu Özeti</h3>
+
+                    <div class="summary-list">
+                        <div class="summary-row">
+                            <div class="summary-label">Servis</div>
+                            <div class="summary-value">{{ appointment.service.service_name }}</div>
+                        </div>
+
+                        <div class="summary-row">
+                            <div class="summary-label">Yetkili</div>
+                            <div class="summary-value">{{ appointment.service.owner_name }}</div>
+                        </div>
+
+                        <div class="summary-row">
+                            <div class="summary-label">Hizmet</div>
+                            <div class="summary-value" id="serviceTypeValue">{{ appointment.service_type }}</div>
+                        </div>
+
+                        <div class="summary-row">
+                            <div class="summary-label">Araç</div>
+                            <div class="summary-value">
+                                {% if appointment.vehicle %}
+                                    {% if appointment.vehicle.brand %}{{ appointment.vehicle.brand }}{% endif %}
+                                    {% if appointment.vehicle.model %} {{ appointment.vehicle.model }}{% endif %}
+                                    {% if appointment.vehicle.year %} ({{ appointment.vehicle.year }}){% endif %}
+                                    {% if appointment.vehicle.plate %} - {{ appointment.vehicle.plate }}{% endif %}
+                                {% else %}
+                                    Belirtilmedi
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="summary-row">
+                            <div class="summary-label">Tarih</div>
+                            <div class="summary-value">{{ appointment.appointment_date|date:"d F Y" }}</div>
+                        </div>
+
+                        <div class="summary-row">
+                            <div class="summary-label">Saat</div>
+                            <div class="summary-value">{{ appointment.appointment_time }}</div>
+                        </div>
+
+                        <div class="summary-row">
+                            <div class="summary-label">Ek Not</div>
+                            <div class="summary-value">
+                                {% if appointment.note %}{{ appointment.note }}{% else %}Belirtilmedi{% endif %}
+                            </div>
+                        </div>
+
+                        <div class="summary-row">
+                            <div class="summary-label">Hizmet Tutarı</div>
+                            <div class="summary-value" id="grossAmountText">{{ payment_gross_amount|tl_format }}</div>
+                        </div>
+
+                        <div class="summary-row discount-row" id="couponDiscountRow" style="display:none;">
+                            <div class="summary-label">Kupon Tutarı</div>
+                            <div class="summary-value" id="couponDiscountText">- 0 TL</div>
+                        </div>
+
+                        <div class="summary-row total-row">
+                            <div class="summary-label">Toplam Ödeme</div>
+                            <div class="summary-value price-highlight" id="finalPaymentText">{{ payment_gross_amount|tl_format }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="coupon-box">
+                    <h3 class="section-title">Kupon Kullan</h3>
+                    <p class="coupon-text">
+                        Kupon alanı zorunlu değildir. Aktif bir Plus aboneliğin varsa kupon kodunu girip onaylayabilirsin.
+                    </p>
+
+                    <div class="coupon-row">
+                        <div class="field">
+                            <label for="coupon_code">Kupon Kodu</label>
+                            <input type="text" id="coupon_code" name="coupon_code" placeholder="Örn: KJ1020 veya PLUS">
+                        </div>
+
+                        <button type="button" class="coupon-btn" id="applyCouponButton">Onayla</button>
+                    </div>
+
+                    <div class="coupon-status" id="couponStatus"></div>
+
+                    <div class="coupon-list-note">
+                        Plus üyeliğinde aylık %50 kupon sadece <strong>14.999 TL</strong> ve altındaki işlemlerde geçerlidir.
+                        Ücretsiz bakım kuponu yalnızca <strong>periyodik bakım</strong> hizmetinde kullanılabilir.
+                    </div>
+
+                    {% if active_customer_coupons %}
+                        <div style="display:none;" id="couponDataStore">
+                            {% for coupon in active_customer_coupons %}
+                                <div
+                                    class="coupon-data-item"
+                                    data-code="{{ coupon.code|upper }}"
+                                    data-title="{{ coupon.title }}"
+                                    data-coupon-type="{{ coupon.coupon_type }}"
+                                    data-discount-type="{{ coupon.discount_type }}"
+                                    data-percentage-value="{{ coupon.percentage_value }}"
+                                    data-fixed-amount="{{ coupon.fixed_amount }}"
+                                    data-max-order-amount="{{ coupon.max_order_amount|default_if_none:'' }}"
+                                    data-only-service-title="{{ coupon.only_for_service_title|default_if_none:'' }}"
+                                ></div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <form method="POST" id="paymentForm">
+                    {% csrf_token %}
+
+                    <input type="hidden" name="applied_coupon_code" id="applied_coupon_code">
+                    <input type="hidden" name="applied_coupon_title" id="applied_coupon_title">
+                    <input type="hidden" name="applied_coupon_type" id="applied_coupon_type">
+                    <input type="hidden" name="applied_discount_amount" id="applied_discount_amount" value="0">
+                    <input type="hidden" name="final_payment_amount" id="final_payment_amount" value="{{ payment_gross_amount }}">
+
+                    <div class="form-box">
+                        <h3 class="section-title">Kart Bilgileri</h3>
+
+                        <div class="form-grid">
+                            <div class="field full-width">
+                                <label for="card_name">Kart Üzerindeki Ad Soyad</label>
+                                <input type="text" id="card_name" name="card_name" placeholder="Ad Soyad" required>
+                            </div>
+
+                            <div class="field full-width">
+                                <label for="card_number">Kart Numarası</label>
+                                <input
+                                    type="text"
+                                    id="card_number"
+                                    name="card_number"
+                                    placeholder="1234 5678 9012 3456"
+                                    maxlength="19"
+                                    inputmode="numeric"
+                                    autocomplete="cc-number"
+                                    required
+                                >
+                            </div>
+
+                            <div class="field">
+                                <label for="expiry_date">Son Kullanma Tarihi</label>
+                                <input
+                                    type="text"
+                                    id="expiry_date"
+                                    name="expiry_date"
+                                    placeholder="AA/YY"
+                                    maxlength="5"
+                                    inputmode="numeric"
+                                    autocomplete="cc-exp"
+                                    required
+                                >
+                                <div class="error-text" id="expiryError">Geçerli ve gelecekte bir tarih girin.</div>
+                            </div>
+
+                            <div class="field">
+                                <label for="cvv">CVV</label>
+                                <input
+                                    type="text"
+                                    id="cvv"
+                                    name="cvv"
+                                    placeholder="123"
+                                    maxlength="3"
+                                    inputmode="numeric"
+                                    autocomplete="cc-csc"
+                                    required
+                                >
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="payment-btn">Ödemeyi Tamamla</button>
+                </form>
+            </div>
+
+            <div class="panel side-panel">
+                <h3 class="side-title">Ödeme Süreci</h3>
+                <p class="side-text">
+                    Randevu bilgilerini kontrol edip ödeme adımını tamamladıktan sonra işlem sisteme kaydedilir.
+                </p>
+
+                <div class="side-list">
+                    <div class="side-item">
+                        <div class="side-icon">📋</div>
+                        <div>
+                            <strong>Özeti kontrol et</strong>
+                            <span>Servis, araç, tarih ve hizmet bilgilerinin doğru olduğundan emin ol.</span>
+                        </div>
+                    </div>
+
+                    <div class="side-item">
+                        <div class="side-icon">🎟</div>
+                        <div>
+                            <strong>Kupon uygula</strong>
+                            <span>Uygun bir kuponun varsa ödeme tutarını düşürerek işlemi tamamla.</span>
+                        </div>
+                    </div>
+
+                    <div class="side-item">
+                        <div class="side-icon">💳</div>
+                        <div>
+                            <strong>Ödemeyi bitir</strong>
+                            <span>Ödeme tamamlandıktan sonra randevu süreci resmen oluşturulur.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="side-note">
+                    <div class="side-note-text">
+                        Bu ekrandan onay vermeden çıkılırsa geçici ödeme taslağı iptal edilir ve randevu oluşturulmaz.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="success-modal" id="successModal">
+    <div class="modal-box success-box">
+        <div class="modal-icon">✓</div>
+        <h2 class="modal-title">Ödeme Başarılı</h2>
+        <p class="modal-text">Ödeme işleminiz başarıyla tamamlandı. Yönlendiriliyorsunuz...</p>
+    </div>
+</div>
+
+<div class="confirm-modal" id="confirmModal">
+    <div class="modal-box confirm-box">
+        <div class="modal-icon">!</div>
+        <h2 class="modal-title">Ödeme İşleminden Çıkılsın mı?</h2>
+        <p class="modal-text">
+            Bu sayfadan çıkarsan ödeme işlemi iptal edilir. Seçtiğin randevu oluşturulmaz ve işlem silinir.
+        </p>
+
+        <div class="confirm-actions">
+            <button type="button" class="confirm-btn stay" id="stayButton">Sayfada Kal</button>
+            <button type="button" class="confirm-btn leave" id="leaveButton">Çıkışı Onayla</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const $ = id => document.getElementById(id);
+
+    const paymentForm = $('paymentForm');
+    const cardNumberInput = $('card_number');
+    const expiryDateInput = $('expiry_date');
+    const cvvInput = $('cvv');
+    const expiryError = $('expiryError');
+
+    const successModal = $('successModal');
+    const confirmModal = $('confirmModal');
+    const backButton = $('backButton');
+    const stayButton = $('stayButton');
+    const leaveButton = $('leaveButton');
+
+    const couponInput = $('coupon_code');
+    const applyCouponButton = $('applyCouponButton');
+    const couponStatus = $('couponStatus');
+    const couponDiscountRow = $('couponDiscountRow');
+    const couponDiscountText = $('couponDiscountText');
+    const finalPaymentText = $('finalPaymentText');
+    const serviceTypeValue = $('serviceTypeValue');
+
+    const hiddenCouponCode = $('applied_coupon_code');
+    const hiddenCouponTitle = $('applied_coupon_title');
+    const hiddenCouponType = $('applied_coupon_type');
+    const hiddenDiscountAmount = $('applied_discount_amount');
+    const hiddenFinalPaymentAmount = $('final_payment_amount');
+
+    const cancelUrl = "{% if pending_payment_service_id %}{% url 'cancel_payment_draft' pending_payment_service_id %}{% endif %}";
+    const grossAmount = parseFloat("{{ payment_gross_amount|default:'0' }}".replace(',', '.')) || 0;
+    const isCustomerPlusActive = "{% if customer_user and customer_user.is_customer_plus_active %}{{ customer_user.is_customer_plus_active|yesno:'true,false' }}{% else %}false{% endif %}" === "true";
+
+    let isSubmittingPayment = false;
+    let isLeavingApproved = false;
+
+    const couponItems = Array.from(document.querySelectorAll('.coupon-data-item')).map(item => ({
+        code: (item.dataset.code || '').toUpperCase(),
+        title: item.dataset.title || '',
+        couponType: item.dataset.couponType || '',
+        discountType: item.dataset.discountType || '',
+        percentageValue: parseInt(item.dataset.percentageValue || '0', 10),
+        fixedAmount: parseFloat(item.dataset.fixedAmount || '0'),
+        maxOrderAmount: item.dataset.maxOrderAmount ? parseFloat(item.dataset.maxOrderAmount) : null,
+        onlyServiceTitle: (item.dataset.onlyServiceTitle || '').toLowerCase()
+    }));
+
+    function formatTL(value) {
+        return Number(value || 0).toLocaleString('tr-TR', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        }) + ' TL';
+    }
+
+    function resetCouponState() {
+        couponDiscountRow.style.display = 'none';
+        couponDiscountText.textContent = '- 0 TL';
+        finalPaymentText.textContent = formatTL(grossAmount);
+        hiddenCouponCode.value = '';
+        hiddenCouponTitle.value = '';
+        hiddenCouponType.value = '';
+        hiddenDiscountAmount.value = '0';
+        hiddenFinalPaymentAmount.value = grossAmount.toFixed(2);
+    }
+
+    function setCouponStatus(message, type) {
+        couponStatus.className = 'coupon-status show ' + type;
+        couponStatus.textContent = message;
+    }
+
+    function clearCouponStatus() {
+        couponStatus.className = 'coupon-status';
+        couponStatus.textContent = '';
+    }
+
+    function isExpiryValid(value) {
+        if (!/^\d{2}\/\d{2}$/.test(value)) return false;
+        const [monthStr, yearStr] = value.split('/');
+        const month = parseInt(monthStr, 10);
+        const year = 2000 + parseInt(yearStr, 10);
+        const now = new Date();
+        const currentMonth = now.getMonth() + 1;
+        const currentYear = now.getFullYear();
+
+        if (month < 1 || month > 12) return false;
+        if (year < currentYear) return false;
+        if (year === currentYear && month < currentMonth) return false;
+        return true;
+    }
+
+    async function cancelDraftAndLeave() {
+        isLeavingApproved = true;
+        try {
+            if (cancelUrl) {
+                await fetch(cancelUrl, {
+                    method: 'GET',
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    credentials: 'same-origin'
+                });
+            }
+        } catch (error) {
+            console.error('Ödeme taslağı silinemedi:', error);
+        }
+        window.location.href = "{% url 'customer_panel' %}";
+    }
+
+    function applyCoupon() {
+        const typedCode = (couponInput.value || '').trim().toUpperCase();
+        const serviceTypeText = (serviceTypeValue.textContent || '').trim().toLowerCase();
+
+        resetCouponState();
+        clearCouponStatus();
+
+        if (!typedCode) {
+            setCouponStatus('Kupon alanı boş bırakıldı. Ödeme normal şekilde devam edecek.', 'error');
+            return;
+        }
+
+        if (!isCustomerPlusActive) {
+            setCouponStatus('Kupon kullanabilmek için aktif Plus aboneliğin bulunmalıdır.', 'error');
+            return;
+        }
+
+        let coupon = couponItems.find(item => item.code === typedCode);
+
+        if (!coupon && typedCode === 'PLUS') {
+            coupon = {
+                code: 'PLUS',
+                title: 'Plus Hoş Geldin Hediyesi',
+                couponType: 'welcome_free_maintenance',
+                discountType: 'free_service',
+                percentageValue: 0,
+                fixedAmount: 0,
+                maxOrderAmount: null,
+                onlyServiceTitle: 'periyodik bakım'
+            };
+        }
+
+        if (!coupon) {
+            setCouponStatus('Girilen kupon geçersiz veya kullanım için uygun değil.', 'error');
+            return;
+        }
+
+        let discountAmount = 0;
+
+        if (coupon.couponType === 'welcome_free_maintenance') {
+            if (!serviceTypeText.includes('periyodik bakım')) {
+                setCouponStatus('Bu kupon yalnızca periyodik bakım hizmetinde kullanılabilir.', 'error');
+                return;
+            }
+            discountAmount = grossAmount;
+        } else if (coupon.couponType === 'monthly_percent_50') {
+            if (grossAmount > 14999) {
+                setCouponStatus('Aylık %50 indirim kuponu yalnızca 14.999 TL ve altındaki işlemlerde kullanılabilir.', 'error');
+                return;
+            }
+            discountAmount = grossAmount * 0.50;
+        } else if (coupon.couponType === 'spending_reward') {
+            discountAmount = Math.min(coupon.fixedAmount || 0, grossAmount);
+        } else {
+            setCouponStatus('Bu kupon tipi şu anda desteklenmiyor.', 'error');
+            return;
+        }
+
+        const finalAmount = Math.max(grossAmount - discountAmount, 0);
+
+        couponDiscountRow.style.display = 'grid';
+        couponDiscountText.textContent = '- ' + formatTL(discountAmount);
+        finalPaymentText.textContent = formatTL(finalAmount);
+
+        hiddenCouponCode.value = coupon.code;
+        hiddenCouponTitle.value = coupon.title;
+        hiddenCouponType.value = coupon.couponType;
+        hiddenDiscountAmount.value = discountAmount.toFixed(2);
+        hiddenFinalPaymentAmount.value = finalAmount.toFixed(2);
+
+        setCouponStatus('Kupon onaylandı. İndirim ödeme tutarına uygulandı.', 'success');
+    }
+
+    couponInput.addEventListener('input', function () {
+        this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+        clearCouponStatus();
+        resetCouponState();
+    });
+
+    applyCouponButton.addEventListener('click', applyCoupon);
+
+    cardNumberInput.addEventListener('input', function () {
+        const value = this.value.replace(/\D/g, '').slice(0, 16);
+        const formatted = value.match(/.{1,4}/g);
+        this.value = formatted ? formatted.join(' ') : value;
+    });
+
+    expiryDateInput.addEventListener('input', function () {
+        const value = this.value.replace(/\D/g, '').slice(0, 4);
+        this.value = value.length >= 3 ? value.slice(0, 2) + '/' + value.slice(2) : value;
+        expiryError.classList.toggle('show', this.value.length === 5 && !isExpiryValid(this.value));
+    });
+
+    cvvInput.addEventListener('input', function () {
+        this.value = this.value.replace(/\D/g, '').slice(0, 3);
+    });
+
+    backButton.addEventListener('click', function () {
+        if (!isSubmittingPayment) confirmModal.classList.add('show');
+    });
+
+    stayButton.addEventListener('click', function () {
+        confirmModal.classList.remove('show');
+    });
+
+    leaveButton.addEventListener('click', cancelDraftAndLeave);
+
+    confirmModal.addEventListener('click', function (e) {
+        if (e.target === confirmModal) confirmModal.classList.remove('show');
+    });
+
+    window.addEventListener('beforeunload', function (e) {
+        if (isSubmittingPayment || isLeavingApproved) return;
+        e.preventDefault();
+        e.returnValue = '';
+    });
+
+    paymentForm.addEventListener('submit', function (e) {
+        const cardName = $('card_name').value.trim();
+        const cardNumber = cardNumberInput.value.replace(/\s/g, '');
+        const expiryDate = expiryDateInput.value.trim();
+        const cvv = cvvInput.value.trim();
+
+        if (!cardName || cardNumber.length !== 16 || !isExpiryValid(expiryDate) || cvv.length !== 3) {
+            e.preventDefault();
+            if (!isExpiryValid(expiryDate)) expiryError.classList.add('show');
+            return;
+        }
+
+        e.preventDefault();
+        isSubmittingPayment = true;
+        successModal.classList.add('show');
+
+        setTimeout(() => paymentForm.submit(), 1400);
+    });
+
+    resetCouponState();
+</script>
+{% endblock %}

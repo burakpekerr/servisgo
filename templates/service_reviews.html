@@ -1,0 +1,544 @@
+{% extends 'base.html' %}
+{% load price_format %}
+
+{% block title %}Müşteri Yorumları - ServisGo{% endblock %}
+
+{% block extra_css %}
+<style>
+    .content {
+        padding: 40px 24px;
+        max-width: 1300px;
+        margin: 0 auto;
+    }
+
+    .page-box,
+    .filter-box,
+    .reviews-box,
+    .summary-box,
+    .overview-card {
+        background-color: #1c1c1c;
+        border-radius: 18px;
+        padding: 24px;
+        margin-bottom: 20px;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.30);
+    }
+
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+
+    .page-title {
+        margin: 0 0 10px 0;
+        color: #ffffff;
+        font-size: 30px;
+    }
+
+    .page-text {
+        margin: 0;
+        color: #bdbdbd;
+        font-size: 14px;
+        line-height: 1.8;
+        max-width: 780px;
+    }
+
+    .header-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .top-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 11px 16px;
+        border-radius: 12px;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 700;
+        transition: 0.25s ease;
+        border: none;
+        cursor: pointer;
+    }
+
+    .top-btn.back {
+        background: linear-gradient(180deg, #ef5350 0%, #d73434 100%);
+        color: white;
+        box-shadow: 0 10px 22px rgba(229, 57, 53, 0.18);
+    }
+
+    .top-btn.back:hover {
+        background: linear-gradient(180deg, #ff615e 0%, #ca2d2d 100%);
+        transform: translateY(-1px);
+    }
+
+    .top-btn.secondary {
+        background: #202020;
+        color: #f1f1f1;
+        border: 1px solid #323232;
+    }
+
+    .top-btn.secondary:hover {
+        background: #292929;
+        border-color: #424242;
+    }
+
+    .overview-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        margin-bottom: 20px;
+    }
+
+    .overview-card {
+        margin-bottom: 0;
+        background: linear-gradient(180deg, #202020, #181818);
+        border: 1px solid #2a2a2a;
+        padding: 20px;
+    }
+
+    .overview-label {
+        font-size: 13px;
+        color: #aaaaaa;
+        margin-bottom: 10px;
+    }
+
+    .overview-value {
+        font-size: 24px;
+        font-weight: 700;
+        color: white;
+    }
+
+    .overview-value.gold {
+        color: #ffcc00;
+    }
+
+    .overview-value.red {
+        color: #ff6b6b;
+    }
+
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+    }
+
+    .summary-card {
+        background: linear-gradient(180deg, #202020, #181818);
+        border: 1px solid #2a2a2a;
+        border-radius: 16px;
+        padding: 18px;
+    }
+
+    .summary-card h3 {
+        margin: 0 0 10px 0;
+        font-size: 14px;
+        color: #bdbdbd;
+        font-weight: 400;
+    }
+
+    .summary-value {
+        font-size: 26px;
+        font-weight: 700;
+        color: #fff;
+    }
+
+    .summary-accent {
+        color: #ffcc00;
+    }
+
+    .filter-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 16px;
+    }
+
+    .filter-title {
+        margin: 0 0 8px 0;
+        color: #ffffff;
+        font-size: 24px;
+    }
+
+    .filter-text {
+        margin: 0;
+        color: #a8a8a8;
+        font-size: 14px;
+        line-height: 1.7;
+    }
+
+    .sort-form {
+        display: flex;
+        gap: 12px;
+        align-items: end;
+        flex-wrap: wrap;
+    }
+
+    .sort-group label {
+        display: block;
+        margin-bottom: 7px;
+        font-weight: 700;
+        font-size: 14px;
+        color: #f1f1f1;
+    }
+
+    .sort-group select {
+        min-width: 220px;
+        padding: 12px 14px;
+        border: 1px solid #333;
+        border-radius: 10px;
+        background-color: #111;
+        color: white;
+        font-size: 14px;
+        box-sizing: border-box;
+    }
+
+    .sort-group select:focus {
+        outline: none;
+        border-color: #e53935;
+        box-shadow: 0 0 0 3px rgba(229, 57, 53, 0.12);
+    }
+
+    .btn-sort {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 16px;
+        border-radius: 10px;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 700;
+        border: none;
+        cursor: pointer;
+        transition: 0.25s ease;
+        background: linear-gradient(180deg, #ef5350 0%, #d73434 100%);
+        color: white;
+        box-shadow: 0 10px 22px rgba(229, 57, 53, 0.18);
+    }
+
+    .btn-sort:hover {
+        background: linear-gradient(180deg, #ff615e 0%, #ca2d2d 100%);
+        transform: translateY(-1px);
+    }
+
+    .reviews-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 14px;
+        flex-wrap: wrap;
+        margin-bottom: 10px;
+    }
+
+    .reviews-title {
+        margin: 0;
+        font-size: 26px;
+        color: white;
+    }
+
+    .reviews-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 42px;
+        height: 42px;
+        padding: 0 14px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 700;
+        color: white;
+        background: rgba(229, 57, 53, 0.14);
+        border: 1px solid rgba(229, 57, 53, 0.20);
+    }
+
+    .muted-text {
+        color: #a8a8a8;
+        font-size: 14px;
+        margin-bottom: 16px;
+        line-height: 1.7;
+    }
+
+    .review-list {
+        display: grid;
+        gap: 16px;
+    }
+
+    .review-item {
+        background-color: #151515;
+        border: 1px solid #262626;
+        border-radius: 16px;
+        padding: 18px;
+        transition: 0.25s ease;
+    }
+
+    .review-item:hover {
+        border-color: rgba(229, 57, 53, 0.22);
+        transform: translateY(-1px);
+    }
+
+    .review-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+    }
+
+    .review-user {
+        font-size: 18px;
+        font-weight: 700;
+        color: white;
+        margin: 0;
+    }
+
+    .rating-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: rgba(255, 193, 7, 0.10);
+        color: #ffcc00;
+        border: 1px solid rgba(255, 193, 7, 0.16);
+        font-size: 13px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .review-comment {
+        color: #d8d8d8;
+        font-size: 14px;
+        line-height: 1.8;
+        margin-bottom: 12px;
+        padding: 14px 16px;
+        background: #101010;
+        border: 1px solid #242424;
+        border-radius: 14px;
+    }
+
+    .review-date {
+        color: #999;
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    .empty-box {
+        background-color: #151515;
+        border: 1px dashed #333;
+        padding: 18px;
+        border-radius: 14px;
+        color: #aaa;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .pagination {
+        margin-top: 20px;
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .pagination a,
+    .pagination span {
+        min-width: 40px;
+        height: 40px;
+        padding: 0 12px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 700;
+        border: 1px solid #333;
+        background: #202020;
+        color: #f1f1f1;
+    }
+
+    .pagination .current {
+        background: linear-gradient(180deg, #ef5350 0%, #d73434 100%);
+        border-color: transparent;
+        color: white;
+    }
+
+    @media (max-width: 900px) {
+        .overview-grid,
+        .summary-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .sort-form {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .sort-group select,
+        .btn-sort {
+            width: 100%;
+        }
+    }
+
+    @media (max-width: 650px) {
+        .content {
+            padding: 30px 16px;
+        }
+
+        .page-header {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .header-actions {
+            width: 100%;
+        }
+
+        .header-actions .top-btn {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="content">
+    <div class="page-box">
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">Müşteri Yorumları</h1>
+                <p class="page-text">
+                    Servisin için bırakılan tüm yorumları bu sayfada görüntüleyebilir, müşteri memnuniyetini takip edebilir ve yorumları tarihe göre sıralayabilirsin.
+                </p>
+            </div>
+
+            <div class="header-actions">
+                <a href="{% url 'subscription_page' %}" class="top-btn secondary">Abonelik Planları</a>
+                <a href="{% url 'service_panel' %}" class="top-btn back">Panele Dön</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="overview-grid">
+        <div class="overview-card">
+            <div class="overview-label">Toplam Yorum</div>
+            <div class="overview-value">{{ review_count }}</div>
+        </div>
+
+        <div class="overview-card">
+            <div class="overview-label">Ortalama Puan</div>
+            <div class="overview-value gold">⭐ {{ average_rating|floatformat:1 }} / 5</div>
+        </div>
+
+        <div class="overview-card">
+            <div class="overview-label">Seçili Sıralama</div>
+            <div class="overview-value red">
+                {% if request.GET.sort == 'oldest' %}
+                    Eskiden Yeniye
+                {% else %}
+                    Yeniden Eskiye
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="summary-box">
+        <div class="summary-grid">
+            <div class="summary-card">
+                <h3>Toplam Yorum</h3>
+                <div class="summary-value">{{ review_count }}</div>
+            </div>
+
+            <div class="summary-card">
+                <h3>Ortalama Puan</h3>
+                <div class="summary-value summary-accent">⭐ {{ average_rating|floatformat:1 }} / 5</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="filter-box">
+        <div class="filter-header">
+            <div>
+                <h2 class="filter-title">Sıralama</h2>
+                <p class="filter-text">
+                    Yorumları yeniden eskiye veya eskiden yeniye olacak şekilde sıralayabilirsin.
+                </p>
+            </div>
+        </div>
+
+        <form method="GET" class="sort-form">
+            <div class="sort-group">
+                <label for="sort">Yorumları Sırala</label>
+                <select name="sort" id="sort">
+                    <option value="newest" {% if request.GET.sort != 'oldest' %}selected{% endif %}>Yeniden Eskiye</option>
+                    <option value="oldest" {% if request.GET.sort == 'oldest' %}selected{% endif %}>Eskiden Yeniye</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn-sort">Uygula</button>
+        </form>
+    </div>
+
+    <div class="reviews-box">
+        <div class="reviews-header">
+            <div>
+                <h2 class="reviews-title">Tüm Yorumlar</h2>
+                <p class="muted-text">Aşağıda servisin için bırakılan tüm yorumları görebilirsin.</p>
+            </div>
+            <div class="reviews-badge">{{ review_count }}</div>
+        </div>
+
+        {% if reviews %}
+            <div class="review-list">
+                {% for review in reviews %}
+                    <div class="review-item">
+                        <div class="review-top">
+                            <h3 class="review-user">{{ review.customer.full_name }}</h3>
+                            <div class="rating-badge">⭐ {{ review.rating }} / 5</div>
+                        </div>
+
+                        <div class="review-comment">
+                            {{ review.comment }}
+                        </div>
+
+                        <div class="review-date">
+                            {{ review.created_at|date:"d.m.Y H:i" }}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+
+            {% if reviews_page_obj.paginator.num_pages > 1 %}
+                <div class="pagination">
+                    {% if reviews_page_obj.has_previous %}
+                        <a href="?page={{ reviews_page_obj.previous_page_number }}{% if request.GET.sort %}&sort={{ request.GET.sort }}{% endif %}">Önceki</a>
+                    {% endif %}
+
+                    {% for num in reviews_page_obj.paginator.page_range %}
+                        {% if reviews_page_obj.number == num %}
+                            <span class="current">{{ num }}</span>
+                        {% else %}
+                            <a href="?page={{ num }}{% if request.GET.sort %}&sort={{ request.GET.sort }}{% endif %}">{{ num }}</a>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if reviews_page_obj.has_next %}
+                        <a href="?page={{ reviews_page_obj.next_page_number }}{% if request.GET.sort %}&sort={{ request.GET.sort }}{% endif %}">Sonraki</a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        {% else %}
+            <div class="empty-box">
+                Bu servis için henüz yorum yapılmamış.
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

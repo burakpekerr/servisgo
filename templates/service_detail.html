@@ -1,0 +1,804 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ service.service_name }} - ServisGo{% endblock %}
+
+{% block extra_css %}
+<style>
+    .detail-page {
+        width: 100%;
+        min-height: calc(100vh - 78px);
+        background:
+            linear-gradient(rgba(8, 8, 8, 0.82), rgba(12, 12, 12, 0.88)),
+            radial-gradient(circle at top left, rgba(229, 57, 53, 0.10), transparent 26%),
+            url('/static/images/hero-bg.png');
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+    }
+
+    .container {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 28px 18px 40px 18px;
+    }
+
+    .detail-hero {
+        display: grid;
+        grid-template-columns: 1.25fr 0.75fr;
+        gap: 18px;
+        margin-bottom: 22px;
+    }
+
+    .hero-main,
+    .hero-side {
+        background: rgba(20, 20, 20, 0.78);
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        border-radius: 24px;
+        backdrop-filter: blur(8px);
+        box-shadow: 0 14px 34px rgba(0, 0, 0, 0.24);
+    }
+
+    .hero-main {
+        padding: 24px;
+    }
+
+    .hero-side {
+        padding: 22px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 14px;
+        position: sticky;
+        top: 22px;
+        height: fit-content;
+    }
+
+    .hero-main.plus-box,
+    .content-box.plus-box,
+    .hero-side.plus-box {
+        border-color: rgba(229, 57, 53, 0.20);
+    }
+
+    .hero-main.pro-box,
+    .content-box.pro-box,
+    .hero-side.pro-box {
+        border-color: rgba(255, 193, 7, 0.22);
+    }
+
+    .service-badge-row {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+    }
+
+    .service-plan-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 8px 14px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.3px;
+        white-space: nowrap;
+    }
+
+    .service-plan-badge.plus {
+        background: rgba(229, 57, 53, 0.12);
+        color: #ff9d95;
+        border: 1px solid rgba(229, 57, 53, 0.28);
+    }
+
+    .service-plan-badge.pro {
+        background: rgba(255, 193, 7, 0.10);
+        color: #ffd979;
+        border: 1px solid rgba(255, 193, 7, 0.24);
+    }
+
+    .service-hero {
+        position: relative;
+        width: 100%;
+        height: 250px;
+        border-radius: 20px;
+        overflow: hidden;
+        margin-bottom: 20px;
+        background:
+            linear-gradient(135deg, rgba(229, 57, 53, 0.18), rgba(255, 193, 7, 0.10)),
+            linear-gradient(180deg, #242424, #121212);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .service-hero img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+
+    .service-hero-placeholder {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: flex-end;
+        justify-content: flex-start;
+        padding: 20px;
+        color: #fff;
+        font-size: 22px;
+        font-weight: 800;
+        letter-spacing: 0.3px;
+        background:
+            radial-gradient(circle at top right, rgba(255, 193, 7, 0.18), transparent 28%),
+            radial-gradient(circle at bottom left, rgba(229, 57, 53, 0.22), transparent 30%),
+            linear-gradient(135deg, #222 0%, #111 100%);
+    }
+
+    .service-hero-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, rgba(0,0,0,0.08) 0%, rgba(0,0,0,0.42) 100%);
+        pointer-events: none;
+    }
+
+    .title-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 16px;
+        flex-wrap: wrap;
+        margin-bottom: 10px;
+    }
+
+    .service-title {
+        font-size: clamp(28px, 3.2vw, 44px);
+        line-height: 1.08;
+        margin: 0;
+        color: white;
+        letter-spacing: -0.4px;
+    }
+
+    .review-total-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 14px;
+        border-radius: 999px;
+        background: rgba(255,255,255,0.04);
+        border: 1px solid rgba(255,255,255,0.08);
+        color: #d8d8d8;
+        font-size: 13px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .service-meta-top {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+        margin-bottom: 18px;
+    }
+
+    .rating {
+        color: #ffcc00;
+        font-weight: 800;
+        display: inline-block;
+        font-size: 18px;
+    }
+
+    .hero-summary {
+        color: #cccccc;
+        font-size: 14px;
+        line-height: 1.75;
+        margin: 0;
+        max-width: 760px;
+    }
+
+    .content-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .content-box {
+        background: rgba(20, 20, 20, 0.80);
+        border-radius: 22px;
+        padding: 22px;
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        backdrop-filter: blur(6px);
+    }
+
+    .section-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 16px;
+        flex-wrap: wrap;
+        margin-bottom: 18px;
+    }
+
+    .section-head-left p {
+        margin: 6px 0 0 0;
+        color: #a9a9a9;
+        font-size: 14px;
+    }
+
+    .section-title {
+        margin: 0;
+        color: white;
+        font-size: 24px;
+        line-height: 1.2;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+    }
+
+    .info-card {
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 16px;
+        padding: 15px 16px;
+    }
+
+    .info-card.full-width {
+        grid-column: 1 / -1;
+    }
+
+    .info-label {
+        color: #999;
+        font-size: 11px;
+        margin-bottom: 7px;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        font-weight: 700;
+    }
+
+    .info-value {
+        color: #fff;
+        font-size: 14px;
+        line-height: 1.6;
+        font-weight: 600;
+        word-break: break-word;
+    }
+
+    .desc-text {
+        color: #d8d8d8;
+        line-height: 1.8;
+        margin: 0;
+        font-size: 14px;
+    }
+
+    .review-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .mini-btn,
+    .mini-btn-outline {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 42px;
+        padding: 0 16px;
+        border-radius: 12px;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 700;
+        transition: 0.25s ease;
+    }
+
+    .mini-btn {
+        background: #e53935;
+        color: #fff;
+        border: 1px solid #e53935;
+    }
+
+    .mini-btn:hover {
+        background: #c62828;
+        border-color: #c62828;
+    }
+
+    .mini-btn-outline {
+        background: transparent;
+        color: #f2f2f2;
+        border: 1px solid #333;
+    }
+
+    .mini-btn-outline:hover {
+        border-color: #666;
+        background: rgba(255,255,255,0.04);
+    }
+
+    .review-filter-bar {
+        display: flex;
+        gap: 12px;
+        align-items: end;
+        flex-wrap: wrap;
+        margin-bottom: 18px;
+        padding: 15px;
+        border-radius: 16px;
+        background: rgba(255,255,255,0.03);
+        border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .filter-field {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-width: 180px;
+    }
+
+    .filter-field label {
+        color: #bdbdbd;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .filter-field select {
+        height: 44px;
+        border-radius: 12px;
+        border: 1px solid #343434;
+        background: #0f0f0f;
+        color: #fff;
+        padding: 0 12px;
+        outline: none;
+    }
+
+    .reviews-list {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .review-item {
+        padding: 18px 0;
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .review-item:first-of-type {
+        padding-top: 4px;
+    }
+
+    .review-item:last-child {
+        margin-bottom: 0;
+        padding-bottom: 0;
+        border-bottom: none;
+    }
+
+    .review-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 14px;
+        margin-bottom: 10px;
+    }
+
+    .review-user {
+        color: #fff;
+        font-weight: 700;
+        font-size: 15px;
+        margin-bottom: 6px;
+    }
+
+    .review-stars {
+        color: #ffcc00;
+        font-weight: 700;
+        font-size: 14px;
+    }
+
+    .review-comment {
+        color: #d6d6d6;
+        line-height: 1.8;
+        margin: 0;
+        font-size: 14px;
+    }
+
+    .review-date {
+        color: #8f8f8f;
+        font-size: 13px;
+        white-space: nowrap;
+    }
+
+    .empty-text {
+        color: #bbb;
+        margin: 0;
+        font-size: 14px;
+    }
+
+    .side-title {
+        margin: 0 0 10px 0;
+        font-size: 24px;
+        line-height: 1.2;
+        color: white;
+    }
+
+    .small-text {
+        color: #c5c5c5;
+        font-size: 14px;
+        line-height: 1.75;
+        margin: 0;
+    }
+
+    .side-feature-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-top: 6px;
+    }
+
+    .side-feature {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 12px 0;
+        border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .side-feature:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+
+    .side-feature-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 12px;
+        background: rgba(229, 57, 53, 0.13);
+        color: #ffb6b2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 15px;
+        flex-shrink: 0;
+    }
+
+    .side-feature-text strong {
+        display: block;
+        margin-bottom: 4px;
+        color: #fff;
+        font-size: 14px;
+    }
+
+    .side-feature-text span {
+        display: block;
+        color: #d1d1d1;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .plan-info-box {
+        margin-top: 4px;
+        padding: 16px;
+        border-radius: 16px;
+        background: rgba(255,255,255,0.03);
+        border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .plan-info-title {
+        margin: 0 0 8px 0;
+        font-size: 15px;
+        font-weight: 700;
+        color: #ffffff;
+    }
+
+    .plan-info-text {
+        margin: 0;
+        color: #cfcfcf;
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        text-align: center;
+        padding: 15px 18px;
+        background: linear-gradient(135deg, #ef5350, #e53935);
+        color: white;
+        text-decoration: none;
+        border-radius: 14px;
+        font-weight: 800;
+        margin-top: 6px;
+        box-sizing: border-box;
+        transition: 0.3s ease;
+        box-shadow: 0 10px 22px rgba(229, 57, 53, 0.25);
+    }
+
+    .btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 14px 26px rgba(229, 57, 53, 0.30);
+    }
+
+    @media (max-width: 1024px) {
+        .detail-page {
+            background-attachment: scroll;
+        }
+
+        .detail-hero {
+            grid-template-columns: 1fr;
+        }
+
+        .hero-side {
+            position: static;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .container {
+            padding: 22px 16px 34px 16px;
+        }
+
+        .hero-main,
+        .hero-side,
+        .content-box {
+            padding: 18px;
+        }
+
+        .service-hero {
+            height: 210px;
+        }
+
+        .title-row,
+        .review-top,
+        .section-head {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .info-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .review-filter-bar {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .filter-field {
+            width: 100%;
+            min-width: unset;
+        }
+
+        .review-actions {
+            width: 100%;
+        }
+
+        .mini-btn,
+        .mini-btn-outline,
+        .btn {
+            width: 100%;
+        }
+
+        .service-title {
+            font-size: 30px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="detail-page">
+    <div class="container">
+        <div class="detail-hero">
+            <div class="hero-main {% if service.user.subscription_plan == 'plus' %}plus-box{% elif service.user.subscription_plan == 'pro' %}pro-box{% endif %}">
+                <div class="service-hero">
+                    {% if service.service_image %}
+                        <img src="{{ service.service_image.url }}" alt="{{ service.service_name }}">
+                        <div class="service-hero-overlay"></div>
+                    {% else %}
+                        <div class="service-hero-placeholder">
+                            {{ service.service_name }}
+                        </div>
+                        <div class="service-hero-overlay"></div>
+                    {% endif %}
+                </div>
+
+                {% if service.user.subscription_plan == 'plus' or service.user.subscription_plan == 'pro' %}
+                    <div class="service-badge-row">
+                        {% if service.user.subscription_plan == 'plus' %}
+                            <span class="service-plan-badge plus">Plus Servis</span>
+                        {% elif service.user.subscription_plan == 'pro' %}
+                            <span class="service-plan-badge pro">Pro Servis</span>
+                        {% endif %}
+                    </div>
+                {% endif %}
+
+                <div class="title-row">
+                    <h1 class="service-title">{{ service.service_name }}</h1>
+                    <span class="review-total-pill">Toplam {{ total_review_count }} yorum</span>
+                </div>
+
+                <div class="service-meta-top">
+                    {% if avg_rating and avg_rating > 0 %}
+                        <span class="rating">⭐ {{ avg_rating|floatformat:1 }} / 5</span>
+                    {% else %}
+                        <span class="rating">⭐ 0 / 5</span>
+                    {% endif %}
+                </div>
+
+                <p class="hero-summary">
+                    Bu servis için temel bilgileri, çalışma detaylarını ve müşteri yorumlarını tek ekranda inceleyebilir,
+                    ardından hızlıca randevu sürecine geçebilirsiniz.
+                </p>
+            </div>
+
+            <div class="hero-side {% if service.user.subscription_plan == 'plus' %}plus-box{% elif service.user.subscription_plan == 'pro' %}pro-box{% endif %}">
+                <h3 class="side-title">Randevu Oluştur</h3>
+                <p class="small-text">
+                    Bu servis için uygun hizmet ve saat seçerek hızlıca randevu oluşturabilirsiniz.
+                </p>
+
+                <div class="side-feature-list">
+                    <div class="side-feature">
+                        <div class="side-feature-icon">📅</div>
+                        <div class="side-feature-text">
+                            <strong>Hızlı işlem akışı</strong>
+                            <span>Randevu sürecine doğrudan geçerek adımları tek ekranda tamamlayın.</span>
+                        </div>
+                    </div>
+
+                    <div class="side-feature">
+                        <div class="side-feature-icon">🛠</div>
+                        <div class="side-feature-text">
+                            <strong>Servise özel süreç</strong>
+                            <span>Seçtiğiniz servis için uygun hizmet ve saat seçenekleriyle ilerleyin.</span>
+                        </div>
+                    </div>
+                </div>
+
+                {% if service.user.subscription_plan == 'plus' %}
+                    <div class="plan-info-box">
+                        <p class="plan-info-title">Plus Servis</p>
+                        <p class="plan-info-text">
+                            Bu servis Plus plan kullanıyor. Daha görünür profil yapısı ve öne çıkan servis avantajına sahiptir.
+                        </p>
+                    </div>
+                {% elif service.user.subscription_plan == 'pro' %}
+                    <div class="plan-info-box">
+                        <p class="plan-info-title">Pro Servis</p>
+                        <p class="plan-info-text">
+                            Bu servis Pro plan kullanıyor. Maksimum görünürlük ve premium servis konumlandırmasına sahiptir.
+                        </p>
+                    </div>
+                {% endif %}
+
+                <a href="/appointment/create/{{ service.id }}/" class="btn">Randevu Al</a>
+            </div>
+        </div>
+
+        <div class="content-grid">
+            <div class="content-box {% if service.user.subscription_plan == 'plus' %}plus-box{% elif service.user.subscription_plan == 'pro' %}pro-box{% endif %}">
+                <div class="section-head">
+                    <div class="section-head-left">
+                        <h2 class="section-title">Servis Bilgileri</h2>
+                        <p>Servisin temel iletişim ve konum bilgileri burada yer alır.</p>
+                    </div>
+                </div>
+
+                <div class="info-grid">
+                    <div class="info-card">
+                        <div class="info-label">Yetkili</div>
+                        <div class="info-value">{{ service.owner_name }}</div>
+                    </div>
+
+                    <div class="info-card">
+                        <div class="info-label">Telefon</div>
+                        <div class="info-value">{{ service.phone }}</div>
+                    </div>
+
+                    <div class="info-card">
+                        <div class="info-label">Konum</div>
+                        <div class="info-value">{{ service.city }} / {{ service.district }}</div>
+                    </div>
+
+                    <div class="info-card">
+                        <div class="info-label">Çalışma Saatleri</div>
+                        <div class="info-value">{{ service.working_hours }}</div>
+                    </div>
+
+                    <div class="info-card full-width">
+                        <div class="info-label">Adres</div>
+                        <div class="info-value">{{ service.address }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="content-box {% if service.user.subscription_plan == 'plus' %}plus-box{% elif service.user.subscription_plan == 'pro' %}pro-box{% endif %}">
+                <div class="section-head">
+                    <div class="section-head-left">
+                        <h2 class="section-title">Servis Hakkında</h2>
+                    </div>
+                </div>
+
+                <p class="desc-text">{{ service.description }}</p>
+            </div>
+
+            <div class="content-box {% if service.user.subscription_plan == 'plus' %}plus-box{% elif service.user.subscription_plan == 'pro' %}pro-box{% endif %}">
+                <div class="section-head">
+                    <div class="section-head-left">
+                        <h2 class="section-title">Müşteri Yorumları</h2>
+
+                        {% if show_all_reviews %}
+                            <p>Tüm yorumlar burada listeleniyor. Filtreleme yapabilirsin.</p>
+                        {% else %}
+                            <p>En yeni 5 yorum gösteriliyor.</p>
+                        {% endif %}
+                    </div>
+
+                    <div class="review-actions">
+                        {% if has_more_reviews and not show_all_reviews %}
+                            <a href="?show_reviews=all&sort=newest&rating=all" class="mini-btn-outline">
+                                Tüm Yorumları Gör
+                            </a>
+                        {% endif %}
+
+                        {% if show_all_reviews %}
+                            <a href="/service/{{ service.id }}/" class="mini-btn-outline">
+                                İlk Görünüme Dön
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+
+                {% if show_all_reviews %}
+                    <form method="get" class="review-filter-bar">
+                        <input type="hidden" name="show_reviews" value="all">
+
+                        <div class="filter-field">
+                            <label for="sort">Sıralama</label>
+                            <select name="sort" id="sort">
+                                <option value="newest" {% if selected_sort == 'newest' %}selected{% endif %}>Yeniden Eskiye</option>
+                                <option value="oldest" {% if selected_sort == 'oldest' %}selected{% endif %}>Eskiden Yeniye</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-field">
+                            <label for="rating">Puan</label>
+                            <select name="rating" id="rating">
+                                <option value="all" {% if selected_rating == 'all' %}selected{% endif %}>Tüm Puanlar</option>
+                                <option value="5" {% if selected_rating == '5' %}selected{% endif %}>5 Yıldız</option>
+                                <option value="4" {% if selected_rating == '4' %}selected{% endif %}>4 Yıldız</option>
+                                <option value="3" {% if selected_rating == '3' %}selected{% endif %}>3 Yıldız</option>
+                                <option value="2" {% if selected_rating == '2' %}selected{% endif %}>2 Yıldız</option>
+                                <option value="1" {% if selected_rating == '1' %}selected{% endif %}>1 Yıldız</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="mini-btn">Filtrele</button>
+                    </form>
+                {% endif %}
+
+                {% if reviews %}
+                    <div class="reviews-list">
+                        {% for review in reviews %}
+                            <div class="review-item">
+                                <div class="review-top">
+                                    <div>
+                                        <div class="review-user">{{ review.customer.full_name }}</div>
+                                        <div class="review-stars">⭐ {{ review.rating }} / 5</div>
+                                    </div>
+
+                                    <div class="review-date">
+                                        {{ review.created_at|date:"d.m.Y H:i" }}
+                                    </div>
+                                </div>
+
+                                <p class="review-comment">{{ review.comment }}</p>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="empty-text">Bu servis için henüz yorum yapılmamış.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

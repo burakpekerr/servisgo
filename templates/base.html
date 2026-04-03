@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ServisGo{% endblock %}</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #111;
+            color: white;
+        }
+
+        .navbar {
+            width: 100%;
+            background-color: #1a1a1a;
+            border-bottom: 1px solid #2a2a2a;
+        }
+
+        .navbar-inner {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 18px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .brand-area {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .logo {
+            flex-shrink: 0;
+        }
+
+        .logo a {
+            display: inline-flex;
+            align-items: baseline;
+            gap: 8px;
+            font-size: 28px;
+            font-weight: bold;
+            color: #e53935;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .logo-plan {
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+            padding: 3px 8px;
+            border-radius: 999px;
+            line-height: 1;
+            transform: translateY(-6px);
+        }
+
+        .logo-plan.plus {
+            color: #ffb0a9;
+            border: 1px solid rgba(229, 57, 53, 0.35);
+            background: rgba(229, 57, 53, 0.12);
+        }
+
+        .logo-plan.pro {
+            color: #ffd98c;
+            border: 1px solid rgba(255, 193, 7, 0.28);
+            background: rgba(255, 193, 7, 0.10);
+        }
+
+        .navbar-slogan {
+            color: #ffffff;
+            font-size: 14px;
+            line-height: 1.7;
+            max-width: 620px;
+            white-space: normal;
+            font-weight: 600;
+            opacity: 0.95;
+        }
+
+        .navbar-slogan .accent {
+            color: #ff8a80;
+        }
+
+        .menu {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            flex-shrink: 0;
+        }
+
+        .menu a {
+            color: white;
+            text-decoration: none;
+            font-size: 16px;
+        }
+
+        .menu a:hover {
+            color: #e53935;
+        }
+
+        .btn-link {
+            background-color: #e53935;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-weight: bold;
+            color: white !important;
+        }
+
+        .btn-link:hover {
+            background-color: #c62828;
+        }
+
+        .notification-wrapper {
+            position: relative;
+        }
+
+        .notification-link {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background-color: #222;
+            font-size: 20px;
+            line-height: 1;
+            border: none;
+            color: white;
+            cursor: pointer;
+        }
+
+        .notification-link:hover {
+            background-color: #2a2a2a;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            min-width: 22px;
+            height: 22px;
+            padding: 0 6px;
+            border-radius: 999px;
+            background-color: #e53935;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .notification-dropdown {
+            display: none;
+            position: absolute;
+            top: 54px;
+            right: 0;
+            width: 360px;
+            max-height: 420px;
+            overflow-y: auto;
+            background-color: #1c1c1c;
+            border: 1px solid #2f2f2f;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+            z-index: 9999;
+            padding: 16px;
+        }
+
+        .notification-dropdown.show {
+            display: block;
+        }
+
+        .notification-dropdown-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            gap: 10px;
+        }
+
+        .notification-dropdown-header h3 {
+            margin: 0;
+            font-size: 18px;
+        }
+
+        .notification-dropdown-count {
+            background-color: #151515;
+            color: #bbb;
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+        }
+
+        .notification-dropdown-item {
+            background-color: #151515;
+            border: 1px solid #262626;
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 12px;
+        }
+
+        .notification-dropdown-item.unread {
+            border-color: rgba(229, 57, 53, 0.45);
+            background-color: rgba(229, 57, 53, 0.06);
+        }
+
+        .notification-dropdown-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .notification-dropdown-title {
+            font-size: 14px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .notification-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: #e53935;
+            flex-shrink: 0;
+        }
+
+        .notification-dropdown-text {
+            color: #ddd;
+            font-size: 13px;
+            line-height: 1.6;
+            margin: 0 0 8px 0;
+        }
+
+        .notification-dropdown-date {
+            color: #999;
+            font-size: 12px;
+        }
+
+        .notification-empty {
+            background-color: #151515;
+            border-radius: 12px;
+            padding: 14px;
+            color: #bbb;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .page-content {
+            width: 100%;
+        }
+
+        @media (max-width: 992px) {
+            .navbar-inner {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 16px 18px;
+            }
+
+            .brand-area {
+                width: 100%;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .menu {
+                width: 100%;
+                justify-content: flex-start;
+                gap: 16px;
+            }
+
+            .notification-dropdown {
+                right: auto;
+                left: 0;
+                width: 320px;
+            }
+        }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    <div class="navbar">
+        <div class="navbar-inner">
+            <div class="brand-area">
+                <div class="logo">
+                    {% if request.session.user_role == 'service' %}
+                        <a href="/service/panel/">
+                            ServisGo
+                            {% if current_subscription.key == 'plus' %}
+                                <span class="logo-plan plus">Plus</span>
+                            {% elif current_subscription.key == 'pro' %}
+                                <span class="logo-plan pro">Pro</span>
+                            {% endif %}
+                        </a>
+                    {% else %}
+                        <a href="/">ServisGo</a>
+                    {% endif %}
+                </div>
+
+                {% if request.session.user_role == 'service' %}
+                    <div class="navbar-slogan">
+                        ServisGo ile <span class="accent">daha güçlü görünürlük</span>, <span class="accent">daha profesyonel vitrin</span> ve abonelik avantajlarıyla daha fazla müşteri güveni kazan.
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="menu">
+                {% if request.session.user_id %}
+                    {% if request.session.user_role == 'customer' %}
+                        <a href="/">Ana Sayfa</a>
+                        <a href="/services/">Servisler</a>
+                        <a href="/customer/panel/">Müşteri Paneli</a>
+
+                        <div class="notification-wrapper">
+                            <button type="button" class="notification-link" id="notificationToggle" title="Bildirimler">
+                                🔔
+                                {% if unread_notification_count|default:0 > 0 %}
+                                    <span class="notification-badge">{{ unread_notification_count }}</span>
+                                {% endif %}
+                            </button>
+
+                            <div class="notification-dropdown" id="notificationDropdown">
+                                <div class="notification-dropdown-header">
+                                    <h3>Bildirimler</h3>
+                                    <span class="notification-dropdown-count">{{ notifications|length|default:0 }} adet</span>
+                                </div>
+
+                                {% if notifications %}
+                                    {% for notification in notifications %}
+                                        <div class="notification-dropdown-item {% if not notification.is_read %}unread{% endif %}">
+                                            <div class="notification-dropdown-top">
+                                                <div class="notification-dropdown-title">{{ notification.title }}</div>
+                                                {% if not notification.is_read %}
+                                                    <span class="notification-dot"></span>
+                                                {% endif %}
+                                            </div>
+                                            <p class="notification-dropdown-text">{{ notification.message }}</p>
+                                            <div class="notification-dropdown-date">{{ notification.created_at }}</div>
+                                        </div>
+                                    {% endfor %}
+                                {% else %}
+                                    <div class="notification-empty">
+                                        Şu anda görüntülenecek bildiriminiz bulunmuyor.
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <a href="/logout/" class="btn-link">Çıkış Yap</a>
+                {% else %}
+                    <a href="/">Ana Sayfa</a>
+                    <a href="/services/">Servisler</a>
+                    <a href="/login/">Giriş Yap</a>
+                    <a href="/register/">Kayıt Ol</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="page-content">
+        {% block content %}{% endblock %}
+    </div>
+
+    <script>
+    const notificationToggle = document.getElementById('notificationToggle');
+    const notificationDropdown = document.getElementById('notificationDropdown');
+    const notificationBadge = document.querySelector('.notification-badge');
+
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    if (notificationToggle && notificationDropdown) {
+        notificationToggle.addEventListener('click', function (e) {
+            e.stopPropagation();
+
+            const isOpening = !notificationDropdown.classList.contains('show');
+            notificationDropdown.classList.toggle('show');
+
+            if (isOpening) {
+                fetch("{% url 'mark_notifications_read' %}", {
+                    method: "POST",
+                    headers: {
+                        "X-CSRFToken": getCookie("csrftoken"),
+                        "X-Requested-With": "XMLHttpRequest"
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        if (notificationBadge) {
+                            notificationBadge.style.display = 'none';
+                        }
+
+                        const unreadItems = document.querySelectorAll('.notification-dropdown-item.unread');
+                        unreadItems.forEach(item => item.classList.remove('unread'));
+
+                        const dots = document.querySelectorAll('.notification-dot');
+                        dots.forEach(dot => dot.remove());
+                    }
+                })
+                .catch(error => {
+                    console.log("Bildirim okundu güncelleme hatası:", error);
+                });
+            }
+        });
+
+        document.addEventListener('click', function (e) {
+            if (!notificationDropdown.contains(e.target) && !notificationToggle.contains(e.target)) {
+                notificationDropdown.classList.remove('show');
+            }
+        });
+    }
+    </script>
+
+</body>
+</html>

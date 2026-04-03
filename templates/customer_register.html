@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Müşteri Kaydı - ServisGo</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background:
+                linear-gradient(rgba(10, 10, 10, 0.74), rgba(10, 10, 10, 0.82)),
+                url('/static/images/register-bg.jpg') center center / cover no-repeat fixed;
+            color: white;
+            min-height: 100vh;
+        }
+
+        .page-wrapper {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px 60px;
+        }
+
+        .register-box {
+            width: 100%;
+            max-width: 680px;
+            background: rgba(28, 28, 28, 0.88);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 22px;
+            padding: 38px 30px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.40);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+
+        .register-title {
+            font-size: 38px;
+            margin: 0 0 12px 0;
+            text-align: center;
+            color: #ffffff;
+        }
+
+        .register-subtitle {
+            color: #d0d0d0;
+            font-size: 15px;
+            text-align: center;
+            line-height: 1.7;
+            margin: 0 0 28px 0;
+        }
+
+        .message-box {
+            margin-bottom: 18px;
+        }
+
+        .message {
+            background: rgba(229, 57, 53, 0.10);
+            border: 1px solid rgba(229, 57, 53, 0.35);
+            color: #ffffff;
+            padding: 12px 14px;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 700;
+            font-size: 14px;
+            color: #f1f1f1;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 13px 14px;
+            border: 1px solid #333;
+            border-radius: 10px;
+            background: rgba(17, 17, 17, 0.88);
+            color: white;
+            font-size: 14px;
+            box-sizing: border-box;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .form-group textarea {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            border-color: #e53935;
+            box-shadow: 0 0 0 3px rgba(229, 57, 53, 0.12);
+        }
+
+        .register-btn {
+            width: 100%;
+            border: none;
+            padding: 14px;
+            background: #ef3d36;
+            color: white;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 15px;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: 0.25s ease;
+        }
+
+        .register-btn:hover {
+            background: #d5312c;
+        }
+
+        .bottom-links {
+            margin-top: 24px;
+            text-align: center;
+        }
+
+        .bottom-links a {
+            color: #e53935;
+            text-decoration: none;
+            font-weight: bold;
+            margin: 0 6px;
+            font-size: 14px;
+        }
+
+        .bottom-links a:hover {
+            text-decoration: underline;
+        }
+
+        .home-link {
+            margin-top: 16px;
+            text-align: center;
+        }
+
+        .home-link a {
+            color: #bdbdbd;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .home-link a:hover {
+            color: white;
+            text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            .register-title {
+                font-size: 30px;
+            }
+
+            .register-box {
+                padding: 28px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-wrapper">
+        <div class="register-box">
+            <h1 class="register-title">Müşteri Kaydı</h1>
+            <p class="register-subtitle">
+                Servisleri incelemek, randevu oluşturmak ve yorum yapabilmek için müşteri hesabı oluştur.
+            </p>
+
+            {% if error %}
+                <div class="message-box">
+                    <div class="message">{{ error }}</div>
+                </div>
+            {% endif %}
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label for="full_name">Ad Soyad</label>
+                    <input type="text" id="full_name" name="full_name" placeholder="Ad soyad girin" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">E-posta</label>
+                    <input type="email" id="email" name="email" placeholder="E-posta adresinizi girin" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Şifre</label>
+                    <input type="password" id="password" name="password" placeholder="Şifrenizi girin" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Telefon</label>
+                    <input type="text" id="phone" name="phone" placeholder="Telefon numaranızı girin" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="address">Adres</label>
+                    <textarea id="address" name="address" placeholder="Açık adresinizi girin" required></textarea>
+                </div>
+
+                <button type="submit" class="register-btn">Müşteri Olarak Kayıt Ol</button>
+            </form>
+
+            <div class="bottom-links">
+                <a href="/login/" onclick="sessionStorage.setItem('loginPanelType','customer')">Müşteri Girişi</a>
+                |
+                <a href="/login/" onclick="sessionStorage.setItem('loginPanelType','service')">Servis Girişi</a>
+            </div>
+
+            <div class="home-link">
+                <a href="/">Ana Sayfaya Dön</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

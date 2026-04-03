@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giriş Yap - ServisGo</title>
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            color: white;
+            min-height: 100vh;
+            background:
+                linear-gradient(rgba(10,10,10,.80), rgba(10,10,10,.86)),
+                url('/static/images/login-bg.jpg') center/cover no-repeat;
+        }
+
+        .navbar-space {
+            height: 18px;
+        }
+
+        .page-wrapper {
+            min-height: calc(100vh - 18px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px 16px 18px;
+        }
+
+        .login-choice-wrapper {
+            width: 100%;
+            max-width: 1060px;
+            text-align: center;
+        }
+
+        .page-title {
+            font-size: clamp(34px, 4.6vw, 62px);
+            font-weight: 800;
+            margin: 0 0 8px;
+            color: #fff;
+            line-height: 1.04;
+        }
+
+        .page-subtitle {
+            color: #d6d6d6;
+            font-size: 14px;
+            line-height: 1.55;
+            margin: 0 auto 16px;
+            max-width: 620px;
+        }
+
+        .choice-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 14px;
+            align-items: stretch;
+        }
+
+        .choice-card,
+        .login-panel {
+            background: rgba(28, 28, 28, 0.94);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 18px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.22);
+        }
+
+        .choice-card {
+            padding: 28px 24px;
+            text-align: center;
+            transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+        }
+
+        .choice-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 14px 28px rgba(0,0,0,0.28);
+            border-color: rgba(255,255,255,0.14);
+        }
+
+        .choice-title {
+            font-size: 30px;
+            font-weight: 800;
+            margin: 0 0 14px;
+            color: #fff;
+        }
+
+        .choice-text {
+            color: #d3d3d3;
+            font-size: 14px;
+            line-height: 1.7;
+            margin: 0 auto 20px;
+            max-width: 340px;
+            min-height: 95px;
+        }
+
+        .choice-btn,
+        .btn-login,
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            transition: .18s ease;
+            min-height: 46px;
+        }
+
+        .choice-btn,
+        .btn-login {
+            background: linear-gradient(135deg, #ef5350, #e53935);
+            color: white;
+            padding: 0 20px;
+            min-width: 220px;
+        }
+
+        .choice-btn:hover,
+        .btn-login:hover {
+            transform: translateY(-1px);
+        }
+
+        .login-panel {
+            display: none;
+            max-width: 560px;
+            margin: 0 auto;
+            padding: 22px 20px;
+            text-align: left;
+        }
+
+        .login-panel.active {
+            display: block;
+        }
+
+        .panel-head {
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        .panel-head h2 {
+            margin: 0 0 6px;
+            font-size: 24px;
+            color: #fff;
+        }
+
+        .panel-head p {
+            margin: 0;
+            color: #bdbdbd;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .message-box {
+            max-width: 560px;
+            margin: 0 auto 14px;
+        }
+
+        .message {
+            background: rgba(229,57,53,.10);
+            border: 1px solid rgba(229,57,53,.30);
+            color: #fff;
+            padding: 11px 13px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .message.success {
+            background: rgba(46,204,113,.10);
+            border-color: rgba(46,204,113,.30);
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 7px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #f1f1f1;
+        }
+
+        .form-group input {
+            width: 100%;
+            height: 46px;
+            padding: 0 14px;
+            border-radius: 12px;
+            border: 1px solid #333;
+            background: rgba(17,17,17,.96);
+            color: white;
+            font-size: 14px;
+            outline: none;
+            transition: .2s ease;
+        }
+
+        .form-group input:focus {
+            border-color: #e53935;
+            box-shadow: 0 0 0 3px rgba(229,57,53,.10);
+        }
+
+        .btn-login {
+            width: 100%;
+            margin-top: 2px;
+        }
+
+        .panel-actions {
+            margin-top: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .forgot-password a,
+        .register-links a,
+        .home-link a {
+            text-decoration: none;
+        }
+
+        .forgot-password a {
+            color: #ff8a80;
+            font-size: 14px;
+        }
+
+        .forgot-password a:hover,
+        .register-links a:hover,
+        .home-link a:hover {
+            text-decoration: underline;
+        }
+
+        .back-btn {
+            background: #242424;
+            color: #e3e3e3;
+            border: 1px solid #343434;
+            padding: 0 18px;
+            min-width: 180px;
+        }
+
+        .back-btn:hover {
+            background: #2f2f2f;
+        }
+
+        .register-links {
+            margin-top: 14px;
+            text-align: center;
+        }
+
+        .register-links p {
+            margin: 0 0 6px;
+            color: #cfcfcf;
+            font-size: 13px;
+        }
+
+        .register-links a {
+            color: #e53935;
+            font-weight: 700;
+            margin: 0 6px;
+            font-size: 13px;
+        }
+
+        .home-link {
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        .home-link a {
+            color: #bdbdbd;
+            font-size: 13px;
+        }
+
+        .home-link a:hover {
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            .navbar-space {
+                height: 10px;
+            }
+
+            .page-wrapper {
+                min-height: calc(100vh - 10px);
+                padding: 12px 12px 16px;
+                align-items: flex-start;
+            }
+
+            .choice-grid {
+                grid-template-columns: 1fr;
+                gap: 14px;
+            }
+
+            .choice-card,
+            .login-panel {
+                padding: 18px 14px;
+            }
+
+            .choice-title {
+                font-size: 24px;
+            }
+
+            .choice-text {
+                min-height: auto;
+                margin-bottom: 16px;
+            }
+
+            .panel-head h2 {
+                font-size: 22px;
+            }
+
+            .choice-btn,
+            .back-btn {
+                width: 100%;
+                min-width: unset;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar-space"></div>
+
+    <div class="page-wrapper">
+        <div class="login-choice-wrapper" id="loginChoiceWrapper">
+            <h1 class="page-title">Giriş Türünü Seç</h1>
+            <p class="page-subtitle">
+                ServisGo’ya nasıl giriş yapmak istediğini seç ve hesabına eriş.
+            </p>
+
+            <div class="choice-grid" id="choiceGrid">
+                <div class="choice-card">
+                    <h2 class="choice-title">Müşteri</h2>
+                    <p class="choice-text">
+                        Randevularını görüntülemek, servisleri incelemek, araçlarını ve kuponlarını yönetmek için müşteri hesabınla giriş yap.
+                    </p>
+                    <button type="button" class="choice-btn" onclick="openLoginPanel('customer')">
+                        Müşteri Olarak Giriş Yap
+                    </button>
+                </div>
+
+                <div class="choice-card">
+                    <h2 class="choice-title">Servis</h2>
+                    <p class="choice-text">
+                        Hizmetlerini yönetmek, randevuları kontrol etmek ve servis paneline ulaşmak için servis hesabınla giriş yap.
+                    </p>
+                    <button type="button" class="choice-btn" onclick="openLoginPanel('service')">
+                        Servis Olarak Giriş Yap
+                    </button>
+                </div>
+            </div>
+
+            {% if error %}
+                <div class="message-box">
+                    <div class="message">{{ error }}</div>
+                </div>
+            {% endif %}
+
+            {% if success == 'sifre-guncellendi' %}
+                <div class="message-box">
+                    <div class="message success">
+                        Şifreniz başarıyla güncellendi. Yeni şifreniz ile giriş yapabilirsiniz.
+                    </div>
+                </div>
+            {% endif %}
+
+            <div id="customerLoginPanel" class="login-panel">
+                <div class="panel-head">
+                    <h2>Müşteri Girişi</h2>
+                    <p>Randevu ve müşteri paneline erişmek için bilgilerini gir.</p>
+                </div>
+
+                <form method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="login_type" value="customer">
+
+                    <div class="form-group">
+                        <label for="customer_email">E-posta Adresi</label>
+                        <input type="email" name="email" id="customer_email" placeholder="E-posta adresinizi girin" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="customer_password">Şifre</label>
+                        <input type="password" name="password" id="customer_password" placeholder="Şifrenizi girin" required>
+                    </div>
+
+                    <button type="submit" class="btn-login">Müşteri Olarak Giriş Yap</button>
+                </form>
+
+                <div class="panel-actions">
+                    <div class="forgot-password">
+                        <a href="/forgot-password/?type=customer">Şifremi Unuttum</a>
+                    </div>
+
+                    <button type="button" class="back-btn" onclick="closeLoginPanels()">Geri Dön</button>
+                </div>
+            </div>
+
+            <div id="serviceLoginPanel" class="login-panel">
+                <div class="panel-head">
+                    <h2>Servis Girişi</h2>
+                    <p>Servis paneline erişmek için bilgilerini gir.</p>
+                </div>
+
+                <form method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="login_type" value="service">
+
+                    <div class="form-group">
+                        <label for="service_email">E-posta Adresi</label>
+                        <input type="email" name="email" id="service_email" placeholder="E-posta adresinizi girin" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="service_password">Şifre</label>
+                        <input type="password" name="password" id="service_password" placeholder="Şifrenizi girin" required>
+                    </div>
+
+                    <button type="submit" class="btn-login">Servis Olarak Giriş Yap</button>
+                </form>
+
+                <div class="panel-actions">
+                    <div class="forgot-password">
+                        <a href="/forgot-password/?type=service">Şifremi Unuttum</a>
+                    </div>
+
+                    <button type="button" class="back-btn" onclick="closeLoginPanels()">Geri Dön</button>
+                </div>
+            </div>
+
+            <div class="register-links">
+                <p>Hesabın yok mu?</p>
+                <a href="/register/customer/">Müşteri Kayıt</a>
+                |
+                <a href="/register/service/">Servis Kayıt</a>
+            </div>
+
+            <div class="home-link">
+                <a href="/">Ana Sayfaya Dön</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openLoginPanel(type) {
+            document.getElementById('choiceGrid').style.display = 'none';
+
+            if (type === 'customer') {
+                document.getElementById('customerLoginPanel').classList.add('active');
+                document.getElementById('serviceLoginPanel').classList.remove('active');
+            } else {
+                document.getElementById('serviceLoginPanel').classList.add('active');
+                document.getElementById('customerLoginPanel').classList.remove('active');
+            }
+        }
+
+        function closeLoginPanels() {
+            document.getElementById('choiceGrid').style.display = 'grid';
+            document.getElementById('customerLoginPanel').classList.remove('active');
+            document.getElementById('serviceLoginPanel').classList.remove('active');
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            closeLoginPanels();
+        });
+    </script>
+</body>
+</html>
