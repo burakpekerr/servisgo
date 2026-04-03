@@ -34,21 +34,17 @@ from accounts.views import (
     services_info,
     mark_notifications_read,
 
-    # müşteri abonelik sistemi
     customer_subscription_page,
     activate_customer_subscription,
     customer_subscription_payment_page,
     cancel_customer_subscription_payment_draft,
 
-    # müşteri paneli daha fazla gör sayfaları
     customer_coupons_page,
     customer_appointments_page,
     customer_services_page,
 
-    # müşteri kupon silme
     delete_customer_coupon,
 
-    # müşteri araç sistemi
     customer_vehicles_page,
     add_customer_vehicle,
     delete_customer_vehicle,
@@ -80,31 +76,26 @@ urlpatterns = [
     path('service/appointments/', service_appointments_page, name='service_appointments_page'),
     path('service/reviews/', service_reviews_page, name='service_reviews_page'),
 
-    # servis abonelik sistemi
     path('subscription/', subscription_page, name='subscription_page'),
     path('subscription/activate/', activate_subscription, name='activate_subscription'),
     path('subscription/payment/', subscription_payment_page, name='subscription_payment_page'),
     path('subscription/payment/cancel/', cancel_subscription_payment_draft, name='cancel_subscription_payment_draft'),
 
-    # müşteri abonelik sistemi
     path('customer/subscription/', customer_subscription_page, name='customer_subscription_page'),
     path('customer/subscription/activate/', activate_customer_subscription, name='activate_customer_subscription'),
     path('customer/subscription/payment/', customer_subscription_payment_page, name='customer_subscription_payment_page'),
     path('customer/subscription/payment/cancel/', cancel_customer_subscription_payment_draft, name='cancel_customer_subscription_payment_draft'),
 
-    # müşteri paneli daha fazla gör sayfaları
     path('customer/coupons/', customer_coupons_page, name='customer_coupons_page'),
     path('customer/appointments/', customer_appointments_page, name='customer_appointments_page'),
     path('customer/services/', customer_services_page, name='customer_services_page'),
 
-    # müşteri araç sistemi
     path('customer/vehicles/', customer_vehicles_page, name='customer_vehicles_page'),
     path('customer/vehicles/add/', add_customer_vehicle, name='add_customer_vehicle'),
     path('customer/vehicles/edit/<int:vehicle_id>/', customer_vehicle_edit_page, name='customer_vehicle_edit_page'),
     path('customer/vehicles/update/<int:vehicle_id>/', update_customer_vehicle, name='update_customer_vehicle'),
     path('customer/vehicles/delete/<int:vehicle_id>/', delete_customer_vehicle, name='delete_customer_vehicle'),
 
-    # müşteri kupon silme
     path('customer/coupon/delete/<int:coupon_id>/', delete_customer_coupon, name='delete_customer_coupon'),
 
     path('service/<int:service_id>/', service_detail, name='service_detail'),
@@ -124,5 +115,4 @@ urlpatterns = [
     path('mark-notifications-read/', mark_notifications_read, name='mark_notifications_read'),
 ]
 
-if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
